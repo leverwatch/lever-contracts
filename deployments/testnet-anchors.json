@@ -1,0 +1,10 @@
+{
+  "registry": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+  "publisher": "GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE",
+  "note": "Hashes of the reviewed mainnet reports in leverwatch/lever fixtures/reports at commit 9e7ea89, anchored on testnet on 20 Dec 2026. data_ledger is the latest mainnet ledger each report cites.",
+  "anchors": [
+    { "subject": "soroswap", "report": "fixtures/reports/soroswap-aggregator-v3.json", "sha256": "03913c9e562c5ebe48937429c2f48f005b0400626ee766915a529b3e3e1e06ed", "data_ledger": 66100103, "tx": "e926cb085eda1811ef38ed7c448b9a03d9f5b282c40126a1b057638b2b149a48" },
+    { "subject": "aquarius", "report": "fixtures/reports/aquarius-router.json", "sha256": "f45c20bcfeb992b57f2d20f49efc2c1054e65105febe6e96b4b3644c1225fe8e", "data_ledger": 66100107, "tx": "6116575803b54fc2ca19859c3b80637ec042572c79b2c116f4eaba08693d24d7" },
+    { "subject": "blend", "report": "fixtures/reports/blend-pool-fixed.json", "sha256": "ad42c82bc18c5f9f09cbbb28ed0e0f4bc021197517358f6a4106bbfa57c5e726", "data_ledger": 66100108, "tx": "8fe3eed5ad1aeb4a1115e045cd9aab60300b1786a662088b8d76e8d6dc7fac0f" }
+  ]
+}

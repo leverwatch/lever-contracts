@@ -9,14 +9,15 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, Address, BytesN, Env,
-    String, Symbol,
+    contract, contractevent, contractimpl, contracttype, Address, BytesN, Env, String, Symbol,
 };
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Snapshot {
-    /// Ledger the snapshot's data was read at, as the publisher states it.
+    /// Ledger the snapshot's data was read at, as the publisher states it. It may
+    /// belong to another network (mainnet data anchored on testnet), so it is
+    /// not compared with this network's ledger.
     pub data_ledger: u32,
     /// Ledger this record was written at.
     pub published_ledger: u32,
@@ -40,14 +41,6 @@ pub struct Declaration {
 enum Key {
     Snapshot(Address, Symbol),
     Manifest(Address, Address),
-}
-
-#[contracterror]
-#[derive(Copy, Clone, Debug, Eq, PartialEq)]
-#[repr(u32)]
-pub enum Error {
-    /// The stated data ledger is later than the ledger the record is written at.
-    DataFromTheFuture = 1,
 }
 
 #[contractevent(topics = ["snapshot"], data_format = "vec")]
@@ -87,12 +80,9 @@ impl Registry {
         data_ledger: u32,
         report_hash: BytesN<32>,
         uri: String,
-    ) -> Result<(), Error> {
+    ) {
         publisher.require_auth();
         let now = env.ledger().sequence();
-        if data_ledger > now {
-            return Err(Error::DataFromTheFuture);
-        }
         let key = Key::Snapshot(publisher.clone(), subject.clone());
         let snap = Snapshot {
             data_ledger,
@@ -111,7 +101,6 @@ impl Registry {
             report_hash,
         }
         .publish(&env);
-        Ok(())
     }
 
     /// Records that `signer` vouches for the manifest at `uri` as describing

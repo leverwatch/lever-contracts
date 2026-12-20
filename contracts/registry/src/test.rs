@@ -3,7 +3,7 @@ extern crate std;
 use soroban_sdk::testutils::{Address as _, AuthorizedFunction, Events, Ledger};
 use soroban_sdk::{symbol_short, Address, BytesN, Env, String};
 
-use crate::{Declaration, Error, Registry, RegistryClient, Snapshot};
+use crate::{Declaration, Registry, RegistryClient, Snapshot};
 
 fn setup() -> (Env, RegistryClient<'static>) {
     let env = Env::default();
@@ -89,18 +89,22 @@ fn publishers_do_not_overwrite_each_other() {
 }
 
 #[test]
-fn data_ledger_cannot_be_in_the_future() {
+fn data_ledger_may_come_from_another_network() {
+    // mainnet ledgers run far ahead of testnet ones; a snapshot of mainnet data anchored on testnet must be accepted
     let (env, c) = setup();
     env.mock_all_auths();
     let who = Address::generate(&env);
-    let r = c.try_publish(
+    c.publish(
         &who,
         &symbol_short!("x"),
-        &1_001,
+        &66_100_000,
         &BytesN::from_array(&env, &[0; 32]),
         &String::from_str(&env, "x"),
     );
-    assert_eq!(r, Err(Ok(Error::DataFromTheFuture)));
+    assert_eq!(
+        c.snapshot(&who, &symbol_short!("x")).unwrap().data_ledger,
+        66_100_000
+    );
 }
 
 #[test]

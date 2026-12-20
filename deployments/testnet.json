@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "registry": "CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ",
+  "wasm_sha256": "d75eea310d2481eac9495a264e13164dc8fa731fc25fcbe5c3271a73a2ff0aa5",
+  "deploy_tx": "ddbaf91e5f1e785072f7c54e64e2a533c5dcb33e20e52df3a26fde579239cf55",
+  "deployed_by": "GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE",
+  "deployed_at": "2026-12-20T22:19:37Z",
+  "superseded": [
+    {
+      "registry": "CDTF3MBBD7VY266KRGC7642RXM6AXAFPIGXWAJN5Q52ROW53HCVM5236",
+      "deploy_tx": "a07908e1fe5be1824b18cfecefe15ecb7cd3446ad4747b2cde629c206830ef42",
+      "reason": "rejected snapshots whose data ledger came from mainnet; replaced the same day"
+    }
+  ]
+}
