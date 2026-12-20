@@ -21,4 +21,9 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
-      - run: cargo build --locked --release --target wasm32v1-none -p lever-registry
+      - name: install stellar cli 30.0.1
+        run: |
+          curl -sSfL -o cli.tgz https://github.com/stellar/stellar-cli/releases/download/v30.0.1/stellar-cli-30.0.1-x86_64-unknown-linux-gnu.tar.gz
+          echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  cli.tgz" | sha256sum -c -
+          tar -xzf cli.tgz stellar && sudo mv stellar /usr/local/bin/ && rm cli.tgz
+      - run: stellar contract build --locked

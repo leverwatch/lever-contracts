@@ -15,11 +15,11 @@ The registry has no admin and no upgrade function. Lever's own Wasm check agrees
 
 ## Build and test
 
-Requires Rust 1.96.0 with the `wasm32v1-none` target (pinned in `rust-toolchain.toml`).
+Requires Rust 1.96.0 with the `wasm32v1-none` target (pinned in `rust-toolchain.toml`) and Stellar CLI 30.0.1 or later: soroban-sdk 30 only builds contract Wasm through `stellar contract build`.
 
 ```sh
 cargo test
-cargo build --release --target wasm32v1-none -p lever-registry
+stellar contract build    # writes target/wasm32v1-none/release/lever_registry.wasm
 ```
 
 ## License
