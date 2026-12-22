@@ -62,7 +62,8 @@ pub struct ManifestDeclared {
     pub manifest_hash: BytesN<32>,
 }
 
-// a year of ledgers at about 5 s each; records should outlive the hackathon by far
+// asks for a year of ledgers; the host caps it at the network's maximum entry TTL, about
+// 180 days on testnet in Dec 2026, which still outlives the hackathon by far
 const KEEP_LEDGERS: u32 = 6_307_200;
 
 #[contract]

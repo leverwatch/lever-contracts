@@ -27,3 +27,9 @@ jobs:
           echo "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f  cli.tgz" | sha256sum -c -
           tar -xzf cli.tgz stellar && sudo mv stellar /usr/local/bin/ && rm cli.tgz
       - run: stellar contract build --locked
+      - name: built wasm matches the deployed contracts
+        run: |
+          reg=$(python3 -c "import json;print(json.load(open('deployments/testnet.json'))['wasm_sha256'])")
+          demo=$(python3 -c "import json;print(json.load(open('deployments/testnet-demo.json'))['wasm_sha256'])")
+          echo "$reg  target/wasm32v1-none/release/lever_registry.wasm" | sha256sum -c -
+          echo "$demo  target/wasm32v1-none/release/lever_demo_protocol.wasm" | sha256sum -c -
