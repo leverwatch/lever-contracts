@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "demo_protocol": "CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z",
+  "admin": "GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE",
+  "wasm_sha256": "dcda28b9981fcb530fcf62a23ef2ac08f2fb725ca7847e88127aa3bfae124de7",
+  "deploy_tx": "f3dbe83e67cfb09c60d6ea0edeea424a3b605395167f01256c8e54418f9abe58",
+  "deployed_at": "2026-12-22T11:02:03Z",
+  "superseded": [
+    {
+      "demo_protocol": "CC53OZUASUAQUYVVLXM4XZVINMNGST2LRGFV2VUUI7I5UXTVM6PUO3LO",
+      "deploy_tx": "9013b28b3749b1950611556d180dcce00844f2db41a05db08cba3a60c322c944",
+      "reason": "first deployment; redeployed after replacing a deprecated SDK call, which compiled to the identical Wasm (same SHA-256), so both run the same code. This newer one is the one Lever uses."
+    }
+  ]
+}
