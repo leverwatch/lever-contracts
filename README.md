@@ -36,7 +36,9 @@ stellar contract invoke --id CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25K
   snapshot --publisher GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE --subject soroswap
 ```
 
-`scripts/deploy.sh` and `scripts/anchor.sh` produced these; both take a Stellar CLI identity name in `LEVER_SOURCE` and never read a secret key themselves.
+The demo protocol's admin has declared its powers manifest on the registry (`deployments/testnet-declarations.json`, transaction `8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8`); `lever check manifests/demo-protocol.json --network testnet` finds it and confirms the hash.
+
+`scripts/deploy.sh`, `scripts/deploy-demo.sh`, `scripts/anchor.sh` and `scripts/declare.sh` produced these; both take a Stellar CLI identity name in `LEVER_SOURCE` and never read a secret key themselves.
 
 ## Build and test
 
