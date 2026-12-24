@@ -1,8 +1,17 @@
 # Lever contracts
 
-Soroban contracts for [Lever](https://github.com/leverwatch/lever), which maps who can change, pause or drain Stellar DeFi protocols.
+**The on-chain half of [Lever](https://github.com/leverwatch/lever): a registry where data and powers manifests are signed by whoever stands behind them.**
 
-Work in progress.
+[![ci](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml)
+
+Lever maps who can change, pause or drain Stellar DeFi contracts. This repo holds the two Soroban contracts it uses on testnet:
+
+| Contract | What it does | Testnet |
+| --- | --- | --- |
+| Registry | Records report hashes and powers manifests, each under the address that signed it | `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ` |
+| Demo protocol | A stand-in protocol with one admin, used to show a manifest signed by a contract's real admin | `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z` |
+
+**In use now:** the Lever site's track job anchors each new data version here, about every 6 hours, as publisher `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR` with subject `site`; [lever-web](https://github.com/leverwatch/lever-web)'s `scripts/verify.mjs` checks every anchor against its transaction. CI rebuilds both contracts and fails unless their Wasm hashes equal the deployed ones.
 
 ## Registry
 
@@ -19,7 +28,7 @@ The registry has no admin and no upgrade function. Lever's own Wasm check agrees
 
 ## Demo protocol
 
-`contracts/demo-protocol` is a stand-in protocol for Lever's testnet demo. It holds nothing of value. One admin can pause it, change its fee, replace its code and hand control to someone else, each behind `require_auth`. It lets the demo show what Lever cannot do on mainnet: the contract's real admin signing a powers manifest, and a real upgrade being caught by the watcher.
+`contracts/demo-protocol` is a stand-in protocol for Lever's testnet demo. It holds nothing of value. One admin can pause it, change its fee, replace its code and hand control to someone else, each behind `require_auth`. It lets the demo show what no mainnet protocol has done yet: the contract's real admin signing a powers manifest.
 
 Testnet: `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z`, admin `GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE` (Lever's testnet deployer), deployed in `f3dbe83e67cfb09c60d6ea0edeea424a3b605395167f01256c8e54418f9abe58` (`deployments/testnet-demo.json`).
 
@@ -38,7 +47,7 @@ stellar contract invoke --id CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25K
 
 The demo protocol's admin has declared its powers manifest on the registry (`deployments/testnet-declarations.json`, transaction `8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8`); `lever check manifests/demo-protocol.json --network testnet` finds it and confirms the hash.
 
-`scripts/deploy.sh`, `scripts/deploy-demo.sh`, `scripts/anchor.sh` and `scripts/declare.sh` produced these; both take a Stellar CLI identity name in `LEVER_SOURCE` and never read a secret key themselves.
+`scripts/deploy.sh`, `scripts/deploy-demo.sh`, `scripts/anchor.sh` and `scripts/declare.sh` produced these; each takes a Stellar CLI identity name in `LEVER_SOURCE` and never reads a secret key itself.
 
 ## Build and test
 
@@ -46,7 +55,7 @@ Requires Rust 1.96.0 with the `wasm32v1-none` target (pinned in `rust-toolchain.
 
 ```sh
 cargo test
-stellar contract build    # writes target/wasm32v1-none/release/lever_registry.wasm
+stellar contract build    # writes lever_registry.wasm and lever_demo_protocol.wasm to target/wasm32v1-none/release/
 ```
 
 ## License
