@@ -4,6 +4,8 @@
 
 [![ci](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml)
 
+**[Live site](https://leverwatch.pages.dev/)** · **[Main repository, start there](https://github.com/leverwatch/lever)** · [Site repository](https://github.com/leverwatch/lever-web) · [Registry on testnet](https://stellar.expert/explorer/testnet/contract/CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ)
+
 Lever maps who can change, pause or drain Stellar DeFi contracts. This repo holds the two Soroban contracts it uses on testnet:
 
 | Contract | What it does | Testnet |
@@ -49,7 +51,7 @@ The demo protocol's admin has declared its powers manifest on the registry (`dep
 
 `scripts/deploy.sh`, `scripts/deploy-demo.sh`, `scripts/anchor.sh` and `scripts/declare.sh` produced these; each takes a Stellar CLI identity name in `LEVER_SOURCE` and never reads a secret key itself.
 
-## Build and test
+## How to run
 
 Requires Rust 1.96.0 with the `wasm32v1-none` target (pinned in `rust-toolchain.toml`) and Stellar CLI 30.0.1 or later: soroban-sdk 30 only builds contract Wasm through `stellar contract build`.
 
