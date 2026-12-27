@@ -138,5 +138,40 @@ mod test {
         let (env, _admin, c) = setup();
         env.mock_all_auths();
         assert_eq!(c.try_set_fee(&1_001), Err(Ok(Error::FeeTooHigh)));
+        c.set_fee(&1_000);
+        assert_eq!(c.config().fee_bps, 1_000);
+    }
+
+    #[test]
+    fn unpause_undoes_a_pause() {
+        let (env, admin, c) = setup();
+        env.mock_all_auths();
+        c.pause();
+        c.unpause();
+        assert_eq!(env.auths()[0].0, admin);
+        assert!(!c.config().paused);
+    }
+
+    #[test]
+    fn upgrade_replaces_the_code() {
+        let (env, admin, c) = setup();
+        env.mock_all_auths();
+        // any other contract will do: this one has no `config`
+        let other = include_bytes!("../../guard/fixtures/pay.wasm").as_slice();
+        c.upgrade(&env.deployer().upload_contract_wasm(other));
+        assert_eq!(env.auths()[0].0, admin);
+        assert!(c.try_config().is_err());
+    }
+
+    #[test]
+    fn nothing_changes_without_the_admin() {
+        let (env, admin, c) = setup();
+        let code = BytesN::from_array(&env, &[7; 32]);
+        assert!(c.try_pause().is_err());
+        assert!(c.try_unpause().is_err());
+        assert!(c.try_set_fee(&50).is_err());
+        assert!(c.try_transfer_admin(&Address::generate(&env)).is_err());
+        assert!(c.try_upgrade(&code).is_err());
+        assert_eq!(c.config().admin, admin);
     }
 }

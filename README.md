@@ -71,6 +71,28 @@ The registry has no admin and no upgrade function. Lever's own Wasm check agrees
 
 Testnet: `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z`, admin `GCEBXLS4CRVLYDVLBRQKPQUXJWC3YV6CM45C2TF22IK5RT6NHMKIXNPE` (Lever's testnet deployer), deployed in `f3dbe83e67cfb09c60d6ea0edeea424a3b605395167f01256c8e54418f9abe58` (`deployments/testnet-demo.json`).
 
+## The deployed code matches this source
+
+| Contract | Rebuilt by GitHub on every push | Rebuilt by [Soroban Verifier](https://sv.blocksmith.co) on 27 Dec 2026 |
+| --- | --- | --- |
+| Guard | Identical | **Verified** ([report](https://results.sv.blocksmith.co/reports/104f4f56a2e7a78b83823e8370144e8de5b357d2ec4b54cb9b9222cbe38f45ed.json)) |
+| Demo protocol | Identical | **Verified** ([report](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json)) |
+| Registry | Identical | Not identical in a trial run, so not published |
+
+Soroban Verifier is an independent service, run by 57Blocks and listed in Stellar's docs. It rebuilds a contract from its source, here [commit `6095136`](https://github.com/leverwatch/lever-contracts/tree/60951364a0a7cfb4636f5091bfd7170bdc728340), and compares the result with the deployed code byte for byte. It says nothing about whether the code is safe.
+
+About the registry: that day the service rebuilt on ARM machines. The registry was built on x86-64, as GitHub's check is. The ARM rebuild had the same size and some different bytes. The service's own docs say that the same tools can give different code on another kind of machine, which is the likely reason.
+
+## Tests
+
+27 tests: 13 for the guard, 8 for the registry, 6 for the demo protocol. The guard and the registry have 100% line coverage (`cargo llvm-cov`).
+
+[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. It made 30 changes to these three contracts. 6 did not compile and the tests caught the other 24. A first run had found 3 gaps, all in the demo protocol, now closed.
+
+```sh
+cargo mutants -p lever-guard -p lever-registry -p lever-demo-protocol
+```
+
 ## Deployments
 
 Testnet registry: `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`, deployed in transaction `ddbaf91e5f1e785072f7c54e64e2a533c5dcb33e20e52df3a26fde579239cf55` (details in `deployments/testnet.json`). An earlier deployment the same day, `CDTF3MBBD7VY266KRGC7642RXM6AXAFPIGXWAJN5Q52ROW53HCVM5236`, is superseded: it rejected snapshots whose data ledger came from mainnet.
