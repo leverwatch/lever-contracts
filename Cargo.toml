@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/demo-protocol", "contracts/registry"]
+members = ["contracts/demo-protocol", "contracts/guard", "contracts/guard-demo", "contracts/registry"]
 
 [workspace.dependencies]
 soroban-sdk = "30.0.0"

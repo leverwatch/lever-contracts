@@ -1143,6 +1143,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "lever-guard"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "lever-guard-demo"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "lever-registry"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,18 @@
+[package]
+name = "lever-guard-demo"
+description = "A payment contract whose admin can replace its code, used to show the guard on testnet"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+# the code the admin swaps in: it keeps 90% of every payment
+swapped = []
+
+[dependencies]
+soroban-sdk = { workspace = true }

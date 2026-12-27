@@ -1,0 +1,12 @@
+{
+  "network": "testnet",
+  "guard": "CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY",
+  "payment_contract": "CBYUSGSMWOH6VIWOSEXRLFTDB7WN5PZJN3LPOS7K5FID6E33QVRRXPYN",
+  "code_before": "15bbd9692bcf5f1e741358cf349c422ea923b0847bbc4e65a0cde5deb8acea29",
+  "code_after": "e64c3b26b43d2f26beba378cc3f6552ee859f972ae9c92d0d014ae6b2bd3b24b",
+  "guarded_before_swap_tx": "8cd28db96e6907c6f667bd90b9985ef73a152b230f235684592a7d2bae3e27e8",
+  "swap_tx": "90b87bc5cacc660f9537afee76f54a6a0406b036c23350affd22a230024464c3",
+  "guarded_after_swap_tx": "30fe3a482e3b92ee511217a74ef2b79db402a88585e53ec6a5952cd253346a8f",
+  "plain_after_swap_tx": "945e742e2d4539698d652e668c1b5c64b4cb266872a785014e39ee94ccd5dfdb",
+  "run_at": "2026-12-27T22:44:02Z"
+}

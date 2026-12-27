@@ -3,3 +3,4 @@
 .env.*
 !.env.example
 **/test_snapshots
+node_modules/
