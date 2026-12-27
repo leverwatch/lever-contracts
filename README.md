@@ -60,6 +60,8 @@ cargo test
 stellar contract build    # writes lever_registry.wasm and lever_demo_protocol.wasm to target/wasm32v1-none/release/
 ```
 
+Neither command needs a key or an environment variable. The contracts are already deployed, so there is nothing to deploy. The helpers in `scripts/` that send testnet transactions need `LEVER_SOURCE`: the name of your own Stellar CLI testnet identity, never a secret key.
+
 ## License
 
 MIT
