@@ -76,22 +76,22 @@ Testnet: `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z`, admin `GCEB
 
 ## The deployed code matches this source
 
-| Contract | Rebuilt by GitHub on every push | Rebuilt by [Soroban Verifier](https://sv.blocksmith.co) on 27 Dec 2026 |
+| Contract | Rebuilt by GitHub on every push | Rebuilt by [Soroban Verifier](https://sv.blocksmith.co) |
 | --- | --- | --- |
-| Guard, first version | Not rebuilt any more | **Verified** ([report](https://results.sv.blocksmith.co/reports/104f4f56a2e7a78b83823e8370144e8de5b357d2ec4b54cb9b9222cbe38f45ed.json)) |
-| Guard, second version | Identical | Not submitted yet |
-| Demo protocol | Identical | **Verified** ([report](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json)) |
+| Guard | Identical | **Verified** on 28 Dec 2026 ([report](https://results.sv.blocksmith.co/reports/46df8bb41e0d1e2fcba6d89f19dda4e06db848e00bc2a575bb54302fb40907f3.json)) |
+| Guard, first version | Not any more | **Verified** on 27 Dec 2026 ([report](https://results.sv.blocksmith.co/reports/104f4f56a2e7a78b83823e8370144e8de5b357d2ec4b54cb9b9222cbe38f45ed.json)) |
+| Demo protocol | Identical | **Verified** on 27 Dec 2026 ([report](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json)) |
 | Registry | Identical | Not identical in a trial run, so not published |
 
-Soroban Verifier is an independent service, run by 57Blocks and listed in Stellar's docs. It rebuilds a contract from its source, here [commit `6095136`](https://github.com/leverwatch/lever-contracts/tree/60951364a0a7cfb4636f5091bfd7170bdc728340), and compares the result with the deployed code byte for byte. It says nothing about whether the code is safe.
+Soroban Verifier is an independent service, run by 57Blocks and listed in Stellar's docs. It rebuilds a contract from its source, here [commit `f2e492a`](https://github.com/leverwatch/lever-contracts/tree/f2e492a5e22ee9383a3bb53c0b7a9b23b2c100b0) for the guard and [`6095136`](https://github.com/leverwatch/lever-contracts/tree/60951364a0a7cfb4636f5091bfd7170bdc728340) for the other two, and compares the result with the deployed code byte for byte. It says nothing about whether the code is safe.
 
-About the registry: that day the service rebuilt on ARM machines. The registry was built on x86-64, as GitHub's check is. The ARM rebuild had the same size and some different bytes. The service's own docs say that the same tools can give different code on another kind of machine, which is the likely reason.
+About the registry: in the trial on 27 Dec 2026 the service rebuilt on ARM machines. The registry was built on x86-64, as GitHub's check is. The ARM rebuild had the same size and some different bytes. The service's own docs say that the same tools can give different code on another kind of machine, which is the likely reason.
 
 ## Tests
 
 35 tests: 21 for the guard, 8 for the registry, 6 for the demo protocol. All three have 100% line coverage (`cargo llvm-cov`).
 
-[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. It made 30 changes to these three contracts. 6 did not compile and the tests caught the other 24. A first run had found 3 gaps, all in the demo protocol, now closed.
+[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. On 28 Dec 2026 it made 36 changes to these three contracts. 6 did not compile and the tests caught the other 30. An earlier run had found 3 gaps, all in the demo protocol, now closed.
 
 ```sh
 cargo mutants -p lever-guard -p lever-registry -p lever-demo-protocol
