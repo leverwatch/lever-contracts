@@ -1,6 +1,6 @@
 # Lever contracts
 
-**The on-chain half of [Lever](https://github.com/leverwatch/lever): a guard that refuses a payment when a contract's code was replaced after you approved it, and a registry where data and powers manifests are signed by whoever stands behind them.**
+**The on-chain half of [Lever](https://github.com/leverwatch/lever): a guard that refuses a payment when a contract's code or settings changed after you approved it, and a registry where data and powers manifests are signed by whoever stands behind them.**
 
 [![ci](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml)
 
@@ -10,7 +10,7 @@ Lever maps who can change, pause or drain Stellar DeFi contracts. This repo hold
 
 | Contract | What it does | Testnet |
 | --- | --- | --- |
-| [Guard](#guard) | Runs a call only while every contract you pinned still has the code you checked | `CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY` |
+| [Guard](#guard) | Runs a call only while every contract you pinned still has the code and settings you checked | `CD5VNWKC7VY5GVR5C5VGK42OE5DAGT6FNFDLB5GIP3XG6QONYDBMDVLW` |
 | [Registry](#registry) | Records report hashes and powers manifests, each under the address that signed it | `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ` |
 | [Demo protocol](#demo-protocol) | A stand-in protocol with one admin, used to show a manifest signed by a contract's real admin | `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z` |
 
@@ -18,39 +18,42 @@ Lever maps who can change, pause or drain Stellar DeFi contracts. This repo hold
 
 ## Guard
 
-On Stellar you can sign an approval for one call and let someone else submit it: a relayer, a passkey wallet's backend, an agent. The approval names the contract and the arguments, not the code. If the contract's admin replaces the code before the approval is submitted, the new code runs with your approval. It can only pull the amounts you signed for, but it decides where they go next.
+On Stellar you can sign an approval for one call and let someone else submit it: a relayer, a passkey wallet's backend, an agent. The approval names the contract and the arguments, not the code or the settings. If the contract's admin raises a fee or replaces the code before the approval is submitted, your approval still works. The contract can only pull the amounts you signed for, but its code and settings decide where they go next.
 
-`contracts/guard` closes that gap. You sign the same call wrapped in the guard, with the code hash of each contract you checked. If any of them runs other code when the call arrives, everything is refused and no money moves.
+`contracts/guard` closes that gap. You sign the same call wrapped in the guard, with the code hash of each contract you checked and the settings you want held, such as `fee()` still answering 1%. If any of them is different when the call arrives, everything is refused and no money moves.
 
-The same 100 XLM payment on testnet, approved twice by the same user, then the payment contract's code was replaced:
+The same 100 XLM payment on testnet, with a 1% fee, approved twice by the same user, then the contract was changed before either approval was sent:
 
-| Sent after the code was replaced | Result | Transaction |
+| What the admin changed | The plain approval | The approval through the guard |
 | --- | --- | --- |
-| The plain approval | **Goes through.** The shop gets 10 XLM, the admin 90 | [`945e742e…`](https://stellar.expert/explorer/testnet/tx/945e742e2d4539698d652e668c1b5c64b4cb266872a785014e39ee94ccd5dfdb) |
-| The approval through the guard | **Refused**, error `CodeChanged`. The user loses nothing | [`30fe3a48…`](https://stellar.expert/explorer/testnet/tx/30fe3a482e3b92ee511217a74ef2b79db402a88585e53ec6a5952cd253346a8f) |
+| [The fee, from 1% to 90%](https://stellar.expert/explorer/testnet/tx/abb3819eacee8c95d417ab47ca2212d5bc9391136f117428b37b795fb3fd5607) | **Goes through.** The shop gets 10 XLM, the admin 90: [`3aec7ed1…`](https://stellar.expert/explorer/testnet/tx/3aec7ed1a817a5967ed48f82e6056bc5e2501209c492d5e6eb193ef13540449b) | **Refused**, `SettingChanged`. The user loses nothing: [`be2d1d0a…`](https://stellar.expert/explorer/testnet/tx/be2d1d0a41238517cc1dab92c8feb6edcabbea99292fbb77ed4111553063da38) |
+| [The code](https://stellar.expert/explorer/testnet/tx/9354f402d7f1ee7e644406b2fb7f2546988b200530bd476b5bd173151011156d) | **Goes through.** The shop gets 10 XLM, the admin 90: [`bb813305…`](https://stellar.expert/explorer/testnet/tx/bb813305b4a6d07edb9087cbed83841f1ea8484a5aedb27d4e427e9da054a630) | **Refused**, `CodeChanged`. The user loses nothing: [`430a5c88…`](https://stellar.expert/explorer/testnet/tx/430a5c88300416f0f60c3c26d5b59d82b0221435a818b8f91db347ffe0276836) |
 
-Before the swap, the [same guarded payment](https://stellar.expert/explorer/testnet/tx/8cd28db96e6907c6f667bd90b9985ef73a152b230f235684592a7d2bae3e27e8) paid the shop in full. All the transactions are in `deployments/testnet-guard-proof.json`.
+With nothing changed, the [same guarded payment](https://stellar.expert/explorer/testnet/tx/235e94c9383b0418a603f77f261f02e498b8523034c76cf03c1293e0adc38088) paid the shop its 99 XLM. All the transactions are in `deployments/testnet-guard-proof.json`.
 
-Run it yourself in about 40 seconds. It makes its own testnet accounts, so it needs no key and no environment variable, only Node 22.12 or later:
+**Run it yourself.** Press "Run this test now" on [Lever's home page](https://leverwatch.pages.dev/#guard), or use Node 22.12 or later. It takes about a minute and makes its own testnet accounts, so it needs no key and no environment variable:
 
 ```sh
 cd demo && npm ci && node guard.mjs
 ```
 
 - `call(user, pins, target, function, args)`: needs `user`'s authorization over the whole call, so whoever submits it cannot change a pin. `target` must be pinned, unless it is a Stellar asset, whose code is fixed. Pins are checked before the call and again after it. Returns what the target returns.
-- `changed(pins)`: the pinned contracts that no longer run the code they were pinned to. Free to simulate.
+- `changed(pins)`: the pinned contracts whose code or pinned settings are no longer what was checked. Free to simulate.
 
-A pin is `{ contract, code }`. `lever scan <contract>` in the [main repository](https://github.com/leverwatch/lever) shows whether a contract's code can be replaced and by whom, so you know which ones to pin.
+A pin is `{ contract, code, settings }`, and a setting is `{ read, args, value }`: a read function of that contract, and a one-item list with what it answered. Settings are read only once the code holds, because replaced code could answer anything. [Check](https://leverwatch.pages.dev/sign.html) makes the pins for any mainnet transaction you paste, and [`assets/pins.js`](https://github.com/leverwatch/lever-web/blob/main/assets/pins.js) does the same in a wallet.
 
 **What it does not do:**
 
-- A transaction that was fully prepared before the swap already fails on Stellar without the guard, because it lists the code it may load. The guard is for approvals that somebody else prepares and submits later.
-- It pins code, not settings. An admin who changes a fee or an oracle without replacing code is not stopped.
-- It sees only the contracts you pin.
+- It holds a setting only if the contract has a read function for it.
+- A value that moves by itself, such as a running total, will stop the call. Do not pin it.
+- It sees only the contracts and settings you pin.
+- When only the code changes, a transaction that was fully prepared before the change already fails on Stellar without the guard, because it lists the code it may load. For code, the guard is for approvals that somebody else prepares and submits later.
 - It must never hold tokens or a role: anyone can make a call through it.
 - It is on testnet only and has had no outside audit.
 
 The guard has no admin, no storage and no upgrade function. `contracts/guard-demo` is the payment contract used here; built with its `swapped` feature, it is the code that keeps 90%.
+
+This is the guard's second version. The [first](https://stellar.expert/explorer/testnet/contract/CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY), which held code only, is the one in the demo video (`deployments/testnet-guard-v1.json`).
 
 ## Registry
 
@@ -75,7 +78,8 @@ Testnet: `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z`, admin `GCEB
 
 | Contract | Rebuilt by GitHub on every push | Rebuilt by [Soroban Verifier](https://sv.blocksmith.co) on 27 Dec 2026 |
 | --- | --- | --- |
-| Guard | Identical | **Verified** ([report](https://results.sv.blocksmith.co/reports/104f4f56a2e7a78b83823e8370144e8de5b357d2ec4b54cb9b9222cbe38f45ed.json)) |
+| Guard, first version | Not rebuilt any more | **Verified** ([report](https://results.sv.blocksmith.co/reports/104f4f56a2e7a78b83823e8370144e8de5b357d2ec4b54cb9b9222cbe38f45ed.json)) |
+| Guard, second version | Identical | Not submitted yet |
 | Demo protocol | Identical | **Verified** ([report](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json)) |
 | Registry | Identical | Not identical in a trial run, so not published |
 
@@ -85,7 +89,7 @@ About the registry: that day the service rebuilt on ARM machines. The registry w
 
 ## Tests
 
-27 tests: 13 for the guard, 8 for the registry, 6 for the demo protocol. All three have 100% line coverage (`cargo llvm-cov`).
+35 tests: 21 for the guard, 8 for the registry, 6 for the demo protocol. All three have 100% line coverage (`cargo llvm-cov`).
 
 [cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. It made 30 changes to these three contracts. 6 did not compile and the tests caught the other 24. A first run had found 3 gaps, all in the demo protocol, now closed.
 

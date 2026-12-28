@@ -1,12 +1,20 @@
 {
   "network": "testnet",
-  "guard": "CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY",
-  "payment_contract": "CBYUSGSMWOH6VIWOSEXRLFTDB7WN5PZJN3LPOS7K5FID6E33QVRRXPYN",
-  "code_before": "15bbd9692bcf5f1e741358cf349c422ea923b0847bbc4e65a0cde5deb8acea29",
-  "code_after": "e64c3b26b43d2f26beba378cc3f6552ee859f972ae9c92d0d014ae6b2bd3b24b",
-  "guarded_before_swap_tx": "8cd28db96e6907c6f667bd90b9985ef73a152b230f235684592a7d2bae3e27e8",
-  "swap_tx": "90b87bc5cacc660f9537afee76f54a6a0406b036c23350affd22a230024464c3",
-  "guarded_after_swap_tx": "30fe3a482e3b92ee511217a74ef2b79db402a88585e53ec6a5952cd253346a8f",
-  "plain_after_swap_tx": "945e742e2d4539698d652e668c1b5c64b4cb266872a785014e39ee94ccd5dfdb",
-  "run_at": "2026-12-27T22:44:02Z"
+  "guard": "CD5VNWKC7VY5GVR5C5VGK42OE5DAGT6FNFDLB5GIP3XG6QONYDBMDVLW",
+  "code_before": "20784eba2390f6f124266d48230be530c3ebfa38441300fe06da5523d4343a38",
+  "code_after": "008dc06f24ea7b08e9b8cecb1e8f6de1598b024789c0ac43e31726b7d97299d7",
+  "guarded_before_change_tx": "235e94c9383b0418a603f77f261f02e498b8523034c76cf03c1293e0adc38088",
+  "fee_raised": {
+    "payment_contract": "CC24FGRWGL3HVH6I5XIQEDAJQCBNJ2LJIGL2N7NO5UJ7ODBEWDXTW6XT",
+    "change_tx": "abb3819eacee8c95d417ab47ca2212d5bc9391136f117428b37b795fb3fd5607",
+    "guarded_after_change_tx": "be2d1d0a41238517cc1dab92c8feb6edcabbea99292fbb77ed4111553063da38",
+    "plain_after_change_tx": "3aec7ed1a817a5967ed48f82e6056bc5e2501209c492d5e6eb193ef13540449b"
+  },
+  "code_replaced": {
+    "payment_contract": "CAQOVKETCIC5QSXHLAEWGH4QMNIAEXUJP3UC7SMDOSPCJ6IGJOBU6DLM",
+    "change_tx": "9354f402d7f1ee7e644406b2fb7f2546988b200530bd476b5bd173151011156d",
+    "guarded_after_change_tx": "430a5c88300416f0f60c3c26d5b59d82b0221435a818b8f91db347ffe0276836",
+    "plain_after_change_tx": "bb813305b4a6d07edb9087cbed83841f1ea8484a5aedb27d4e427e9da054a630"
+  },
+  "run_at": "2026-12-28T09:03:23Z"
 }

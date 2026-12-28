@@ -4,7 +4,7 @@ use super::*;
 use soroban_sdk::{
     testutils::{Address as _, MockAuth, MockAuthInvoke},
     token::{StellarAssetClient, TokenClient},
-    vec, IntoVal,
+    IntoVal,
 };
 
 // contracts/guard-demo, built as it is and with the `swapped` feature; CI rebuilds and compares both
@@ -50,7 +50,22 @@ impl Setup {
         Pin {
             contract: contract.clone(),
             code,
+            settings: vec![&self.env],
         }
+    }
+    /// The payment contract, held to the fee it charges now.
+    fn pin_fee(&self) -> Pin {
+        let mut pin = self.pin(&self.pay);
+        let (read, args) = (self.f("fee"), vec![&self.env]);
+        let now: Val = self.env.invoke_contract(&self.pay, &read, args.clone());
+        let value = vec![&self.env, now];
+        pin.settings.push_back(Setting { read, args, value });
+        pin
+    }
+    fn set_fee(&self, bps: u32) {
+        let args = (bps,).into_val(&self.env);
+        self.env
+            .invoke_contract::<()>(&self.pay, &self.f("set_fee"), args);
     }
     fn pay_args(&self) -> Vec<Val> {
         let (from, to, token) = (&self.user, &self.shop, &self.token);
@@ -237,4 +252,113 @@ fn a_failing_call_fails_through_the_guard() {
     let r = s.guard.try_call(&s.user, &pins, &s.pay, &s.f("pay"), &args);
     assert!(outcome(r).is_err());
     assert_eq!(s.balance(&s.user), 1_000);
+}
+
+#[test]
+fn an_unchanged_fee_goes_through() {
+    let s = setup();
+    s.set_fee(1_000);
+    let pins = vec![&s.env, s.pin_fee()];
+    s.sign(&pins);
+    assert_eq!(s.guarded(&pins), Ok(()));
+    assert_eq!((s.balance(&s.shop), s.balance(&s.admin)), (90, 10));
+}
+
+#[test]
+fn a_raised_fee_is_refused_and_no_money_moves() {
+    let s = setup();
+    let pins = vec![&s.env, s.pin_fee()];
+    s.set_fee(9_000);
+    s.sign(&pins);
+    assert_eq!(s.guarded(&pins), Err(Some(Error::SettingChanged)));
+    assert_eq!((s.balance(&s.user), s.balance(&s.shop)), (1_000, 0));
+}
+
+#[test]
+fn pinning_code_alone_lets_a_raised_fee_through() {
+    let s = setup();
+    let pins = vec![&s.env, s.pin(&s.pay)];
+    s.set_fee(9_000);
+    assert_eq!(s.guarded(&pins), Ok(()));
+    assert_eq!((s.balance(&s.shop), s.balance(&s.admin)), (10, 90));
+}
+
+#[test]
+fn replaced_code_is_never_asked_for_its_settings() {
+    let s = setup();
+    // the swapped code still answers that the fee is 0
+    let pins = vec![&s.env, s.pin_fee()];
+    s.swap(&s.pay);
+    assert_eq!(s.guarded(&pins), Err(Some(Error::CodeChanged)));
+}
+
+#[test]
+fn a_setting_changed_during_the_call_is_put_back() {
+    let s = setup();
+    let pins = vec![&s.env, s.pin_fee()];
+    let args = (9_000u32,).into_val(&s.env);
+    let r = s
+        .guard
+        .try_call(&s.admin, &pins, &s.pay, &s.f("set_fee"), &args);
+    assert_eq!(outcome(r), Err(Some(Error::SettingChanged)));
+    assert_eq!(s.guard.changed(&pins), vec![&s.env]);
+}
+
+#[test]
+fn a_signature_covers_its_settings() {
+    let s = setup();
+    let signed = vec![&s.env, s.pin_fee()];
+    s.set_fee(9_000);
+    s.env.mock_auths(&[]);
+    s.sign(&signed);
+    // whoever submits it can neither drop the setting nor pin the new fee
+    for other in [s.pin(&s.pay), s.pin_fee()] {
+        assert_eq!(s.guarded(&vec![&s.env, other]), Err(None));
+    }
+    assert_eq!(s.balance(&s.shop), 0);
+}
+
+#[test]
+fn a_setting_that_cannot_be_read_counts_as_changed() {
+    let s = setup();
+    let mut pin = s.pin_fee();
+    let mut fee = pin.settings.get_unchecked(0);
+    fee.read = s.f("no_such_function");
+    pin.settings.push_back(fee);
+    let pins = vec![&s.env, pin];
+    assert_eq!(s.guarded(&pins), Err(Some(Error::SettingChanged)));
+    assert_eq!(s.guard.changed(&pins), vec![&s.env, s.pay]);
+}
+
+#[contract]
+struct Limits;
+
+#[contractimpl]
+impl Limits {
+    pub fn limit(env: Env, of: Address) -> Option<i128> {
+        env.storage().instance().get(&of)
+    }
+    pub fn set(env: Env, of: Address, limit: i128) {
+        env.storage().instance().set(&of, &limit);
+    }
+}
+
+#[test]
+fn a_setting_is_read_with_its_own_arguments() {
+    let s = setup();
+    let id = s.env.register(Limits, ());
+    let limits = LimitsClient::new(&s.env, &id);
+    limits.set(&s.user, &50);
+    let mut pin = s.pin(&id);
+    pin.settings.push_back(Setting {
+        read: s.f("limit"),
+        args: (&s.user,).into_val(&s.env),
+        value: (50i128,).into_val(&s.env),
+    });
+    let pins = vec![&s.env, s.pin(&s.pay), pin];
+    limits.set(&s.shop, &1);
+    assert_eq!(s.guard.changed(&pins), vec![&s.env]);
+    limits.set(&s.user, &51);
+    assert_eq!(s.guard.changed(&pins), vec![&s.env, id]);
+    assert_eq!(s.guarded(&pins), Err(Some(Error::SettingChanged)));
 }

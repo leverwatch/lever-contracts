@@ -40,4 +40,4 @@ jobs:
           cmp target/wasm32v1-none/release/lever_guard_demo.wasm contracts/guard/fixtures/pay.wasm
           stellar contract build --locked --package lever-guard-demo --features swapped --out-dir target/swapped
           cmp target/swapped/lever_guard_demo.wasm contracts/guard/fixtures/pay-swapped.wasm
-      - run: node --check demo/guard.mjs
+      - run: node --check demo/guard.mjs && node --check demo/run.mjs
