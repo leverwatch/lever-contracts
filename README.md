@@ -85,7 +85,7 @@ About the registry: that day the service rebuilt on ARM machines. The registry w
 
 ## Tests
 
-27 tests: 13 for the guard, 8 for the registry, 6 for the demo protocol. The guard and the registry have 100% line coverage (`cargo llvm-cov`).
+27 tests: 13 for the guard, 8 for the registry, 6 for the demo protocol. All three have 100% line coverage (`cargo llvm-cov`).
 
 [cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. It made 30 changes to these three contracts. 6 did not compile and the tests caught the other 24. A first run had found 3 gaps, all in the demo protocol, now closed.
 
