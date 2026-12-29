@@ -2,6 +2,7 @@
 // only sends orders, for their tips.
 // usage: node watch.mjs [--every <minutes>] [pool ...]
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import * as S from "@stellar/stellar-sdk";
 import { watchOnce } from "./exit-watch.mjs";
@@ -19,8 +20,15 @@ const key = alarms ? S.Keypair.fromSecret(process.env.WATCHER_KEY) : S.Keypair.r
 if (!alarms) await fetch(`https://friendbot.stellar.org?addr=${key.publicKey()}`);
 console.log(`Watcher ${key.publicKey()}${alarms ? "" : " (a new test account: it sends orders and raises no alarm)"}`);
 
+// a web host sets PORT and expects an answer there: the last round, and nothing secret
+let last = { watcher: key.publicKey(), round: null };
+if (process.env.PORT) {
+  createServer((_, res) => res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(last))).listen(process.env.PORT);
+}
+
 for (;;) {
   const done = await watchOnce(S, { exit: saved("testnet-exit.json").exit, pools, key, alarms }, (line) => console.log(`- ${line}`));
+  last = { ...last, round: { at: new Date().toISOString(), ...done } };
   console.log(`${new Date().toISOString()} ${done.raised} raised, ${done.cleared} taken back, ${done.sent} sent, ${done.failed} failed`);
   if (!every) {
     process.exitCode = done.failed ? 1 : 0;
