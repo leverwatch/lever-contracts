@@ -93,9 +93,9 @@ They watch [a test pool](https://stellar.expert/explorer/testnet/contract/CBJTIR
 | --- | --- | --- | --- |
 | Cloudflare | `GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS` | Every 10 minutes | [29 Dec, 11:10 UTC](https://stellar.expert/explorer/testnet/tx/d56e5a888feda505546554e74ae50d5b7c707151e6719fceb86bb5e4f58529d0) |
 | GitHub | `GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK` | About twice an hour, but GitHub can delay or skip a run | [29 Dec, 11:26 UTC](https://stellar.expert/explorer/testnet/tx/991b70788c23775d4523c391953369805b3b3c3e9392e2f9c16aed56378ad457) |
-| A computer | `GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W` | Only when we run it | [29 Dec, 11:02 UTC](https://stellar.expert/explorer/testnet/tx/261b433e27a6b7a5733361657ecadc13ca88169b53233910c6f9c54008494153) |
+| [Render](https://lever-exit-watcher.onrender.com) | `GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W` | Every 10 minutes | [29 Dec, 12:14 UTC](https://stellar.expert/explorer/testnet/tx/92092bce8e2aca556022247348ea8e33f325b72f602945c699b986db1f944faf) |
 
-Watchers also send every order that can be sent. On 29 Dec we [left one on chain](https://stellar.expert/explorer/testnet/tx/298ba1e2ff74a887de13d716879e7e63b1ab25f6e0a5ce45f7efb970c284911d) at 11:29:01 UTC, and the Cloudflare watcher [sent it](https://stellar.expert/explorer/testnet/tx/c17b9ffab1a5a30f33ece7eab23636b22a956b4ffc432b30a3011bbf55198a29) at 11:30:21 in its next round, with nobody at the keyboard. Anyone can do that part for the tips, without a key: `node watch.mjs --every 10` makes a test account and starts. To run a watcher of your own, put the key of a testnet account in `WATCHER_KEY`, name the pools after the command, and have people name that account in their orders.
+Watchers also send every order that can be sent. On 29 Dec we [left one on chain](https://stellar.expert/explorer/testnet/tx/298ba1e2ff74a887de13d716879e7e63b1ab25f6e0a5ce45f7efb970c284911d) at 11:29:01 UTC, and the Cloudflare watcher [sent it](https://stellar.expert/explorer/testnet/tx/c17b9ffab1a5a30f33ece7eab23636b22a956b4ffc432b30a3011bbf55198a29) at 11:30:21 in its next round, with nobody at the keyboard. The Render watcher [did the same](https://stellar.expert/explorer/testnet/tx/375fccc21795f53f2e175b857d91c209e138a8d65e42c03c92b80d250541f326) at 12:14:41 with [another](https://stellar.expert/explorer/testnet/tx/c3e4862092c812fc239a093fc236c87be733f0f74095e7423e5c834f2242ccef). Anyone can do that part for the tips, without a key: `node watch.mjs --every 10` makes a test account and starts. To run a watcher of your own, put the key of a testnet account in `WATCHER_KEY`, name the pools after the command, and have people name that account in their orders.
 
 ### Functions
 
@@ -107,7 +107,7 @@ Watchers also send every order that can be sent. On 29 Dec we [left one on chain
 ### What it does not do
 
 - It helps only if new code has to wait. If an admin can replace the code at once, nobody can get out in time.
-- For scheduled code, you depend on a watcher you named acting in time. We run all three at first, with the same program, so they can share a mistake. Three machines protect against one going down, not against us. Name a watcher of your own if you can.
+- For scheduled code, you depend on a watcher you named acting in time. We run all three at first, with the same program, so they can share a mistake. Three hosts protect against one going down, not against us. Name a watcher of your own if you can.
 - The contract does not check a watcher's report against the pool's storage, because one Soroban contract cannot read another's.
 - The amount is fixed when you sign. If you add money later, sign a new order. If you withdraw some yourself, the old order can fail.
 - If the pool cannot pay you, or pays less than your least amount, nothing is sent.

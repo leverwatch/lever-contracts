@@ -19,7 +19,7 @@ This is the Lever team's own review, done on 22 Dec 2026 and extended to the gua
 - **Exit: new code never runs.** Once the pool's code differs from the code in the order, the order is refused (test: `once_the_new_code_is_live_the_order_is_refused`).
 - **Exit: the owner gets the least they asked for, or nothing happens** (test: `the_owner_gets_the_least_they_asked_for_or_nothing_happens`). An order without a least amount is refused, because a sender could move the pool's price first.
 - **Exit: it must hold nothing.** The tip passes through within one call. Tokens sent to it belong to anyone. It has no admin and no upgrade function.
-- **Exit: watcher keys.** A watcher's key can raise and clear its own alarms and pay network fees. It has no power over an order or a pool. The three keys are testnet accounts, kept as a GitHub secret, a Cloudflare secret and a local file.
+- **Exit: watcher keys.** A watcher's key can raise and clear its own alarms and pay network fees. It has no power over an order or a pool. The three keys are testnet accounts, kept as secrets on GitHub, Cloudflare and Render, with a copy on our own computer.
 - **Scripts.** Deploy, anchor and declare scripts take a Stellar CLI identity name and never read or print a secret key.
 - **CI.** `permissions: contents: read`, actions pinned to commit SHAs, and the Stellar CLI download is checked against its SHA-256.
 
