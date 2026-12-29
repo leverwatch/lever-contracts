@@ -1,0 +1,16 @@
+{
+  "network": "testnet",
+  "exit": "CCGOE7GA6UG6EBA2PAKCCSYZCP3IOYPIE7PYTSMRMRG4NUVMOZCGJYV2",
+  "pool": "CDHAFDWIJJZYTVIFKUL5TSIJDXRMHJATCRHAYYZEYFDHT5EUBIAGZ6KI",
+  "order_id": "10bd0fbeab024718b3cc2ee15590591a1ea5422e17ece00e41ece6210fdd878c",
+  "order_left_tx": "d8703b7cd6f4f0b65c37baa3735738b7c66aebc36f3765f563544671559dffd4",
+  "code_scheduled_tx": "87bbc554e555b841c0fe5fb4d796e9eec75194e6b299b4fccc8f4db5fc067d80",
+  "alarm_tx": "9dc2262ce0618af5deb8a903844b2bcb7dccdd92845c9e9e76c93a7a3be42a24",
+  "exit_tx": "945d932def68d721646531195a44793901e8a0927d89121fb6efc7760be5e472",
+  "owner_received_xlm": 999.5,
+  "sender_earned_xlm": 0.4846426000003703,
+  "code_live_tx": "0f838a8b8bb0b5f63fc534004ee506d6aaa8e48b3dfc9ad25ac80858600bf533",
+  "late_withdrawal_tx": "84e1b1d35ac7c09b1c868eca0ff1142aa17465f742b9f4a0909bb38f4c069cac",
+  "admin_took_xlm": 1000,
+  "run_at": "2026-12-29T10:57:53Z"
+}

@@ -1,6 +1,6 @@
 # Internal security review
 
-This is the Lever team's own review, done on 22 Dec 2026 and extended to the guard on 27 and 28 Dec 2026. It is not an audit.
+This is the Lever team's own review, done on 22 Dec 2026 and extended to the guard on 27 and 28 Dec 2026 and to the exit on 29 Dec 2026. It is not an audit.
 
 ## What was checked
 
@@ -9,11 +9,17 @@ This is the Lever team's own review, done on 22 Dec 2026 and extended to the gua
 - **Trust in declarations.** The registry cannot know whether a signer has power over the contract it declares for. That check belongs to readers; Lever only looks up declarations from addresses holding a role in the contract.
 - **Storage growth.** Anyone can write records, but each writer pays for its own entries. Entries are extended when written to the network's maximum entry TTL (the code asks for a year; the host caps it at about 180 days on testnet in Dec 2026); after that they can be archived and must be restored to be read. Only the records are extended, not the contract instances: an instance left unused past its own TTL must be restored before it can be called.
 - **Demo protocol.** Every state-changing function requires the admin (tests: `admin_actions_need_the_admin`, `pause_without_auth_fails`). It holds no funds and exists only on testnet.
-- **Deployed code matches source.** CI builds the Wasm from the committed source and fails unless its SHA-256 equals the hash recorded for each deployed contract in `deployments/testnet.json`, `deployments/testnet-demo.json` and `deployments/testnet-guard.json`.
+- **Deployed code matches source.** CI builds the Wasm from the committed source and fails unless its SHA-256 equals the hash recorded for each deployed contract in `deployments/testnet.json`, `deployments/testnet-demo.json`, `deployments/testnet-guard.json` and `deployments/testnet-exit.json`.
 - **Guard: what it enforces.** `call` needs the user's authorization over the whole call, pins included, so whoever submits it cannot drop or change a pin (test: `a_signature_covers_its_own_pins_only`). Pins are checked before the call, so replaced code never runs, and again after it, so code replaced from inside the call is undone (tests: `swapped_code_never_runs`, `code_replaced_during_the_call_is_put_back`). Removing any one of these checks makes a test fail.
 - **Guard: settings.** A setting is read from the pinned contract only after its code holds, so replaced code cannot answer for it (test: `replaced_code_is_never_asked_for_its_settings`). A read that fails counts as changed (test: `a_setting_that_cannot_be_read_counts_as_changed`). The user signs the settings with the rest of the pins, so whoever submits the call cannot drop one (test: `a_signature_covers_its_settings`), and a setting changed from inside the call is undone (test: `a_setting_changed_during_the_call_is_put_back`).
 - **Guard: nothing to take over.** It has no admin, no storage and no upgrade function; Lever's scan of the deployment reports that its code cannot be replaced.
 - **Guard: it must hold nothing.** It is the direct caller of the target, so any contract treats a call through it as approved by the guard's own address. Tokens sent to it, or a role given to it, belong to anyone.
+- **Exit: what a signature allows.** The owner signs the whole order, the withdrawal and the tip, and nothing else. A sender cannot change a field, and a signature for one order does not send another (tests: `the_owner_signs_the_order_and_not_the_sender`, `a_signature_for_one_order_does_not_send_another`). The network accepts each signed approval once, so an order cannot be sent twice.
+- **Exit: when it can be sent.** Only on an alarm from a watcher the order names, about this pool and the code it runs now, or when a named setting answers differently (tests: `an_alarm_from_anyone_else_counts_for_nothing`, `an_alarm_about_another_pool_counts_for_nothing`, `an_alarm_does_not_outlive_the_code_it_was_about`). A setting that cannot be read proves nothing (test: `a_setting_that_cannot_be_read_proves_nothing`).
+- **Exit: new code never runs.** Once the pool's code differs from the code in the order, the order is refused (test: `once_the_new_code_is_live_the_order_is_refused`).
+- **Exit: the owner gets the least they asked for, or nothing happens** (test: `the_owner_gets_the_least_they_asked_for_or_nothing_happens`). An order without a least amount is refused, because a sender could move the pool's price first.
+- **Exit: it must hold nothing.** The tip passes through within one call. Tokens sent to it belong to anyone. It has no admin and no upgrade function.
+- **Exit: watcher keys.** A watcher's key can raise and clear its own alarms and pay network fees. It has no power over an order or a pool. The three keys are testnet accounts, kept as a GitHub secret, a Cloudflare secret and a local file.
 - **Scripts.** Deploy, anchor and declare scripts take a Stellar CLI identity name and never read or print a secret key.
 - **CI.** `permissions: contents: read`, actions pinned to commit SHAs, and the Stellar CLI download is checked against its SHA-256.
 
@@ -21,4 +27,6 @@ This is the Lever team's own review, done on 22 Dec 2026 and extended to the gua
 
 - The guard holds a setting only if the contract has a read function for it and the user pins it. It sees only the contracts that are pinned; a contract the target calls that is not pinned can still change.
 - Someone holding an approval can still delay it or never send it. The approval's own expiry limits that, not the guard.
+- The exit cannot check a watcher's report against the pool's storage. A false alarm can take the owner out early, for the tip. If every named watcher is silent, scheduled code sets no order free.
+- Anyone can leave orders in the exit's list for a pool. They pay for the storage, but a long list of useless orders makes a watcher's round slower.
 - `cargo audit` on 22 Dec 2026 reported two advisories, RUSTSEC-2026-0387 (`crypto-bigint` 0.5.5, timing variability) and RUSTSEC-2026-0620 (`curve25519-dalek` 4.1.3, AVX-512 backend bug), plus two unmaintained crates (`chrono`, `paste`). All four come in through `soroban-env-host`, which soroban-sdk 30.1.0 uses for native tests. None of them is in the Wasm build tree (`cargo tree --target wasm32v1-none`), so the deployed contracts do not include them. Fixing them needs a newer soroban-env-host from upstream.

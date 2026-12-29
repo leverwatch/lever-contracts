@@ -1,0 +1,18 @@
+[package]
+name = "lever-exit-demo"
+description = "A savings pool whose admin can replace its code after a wait, used to show the exit on testnet"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[features]
+# the code the admin schedules: it pays every withdrawal to the admin
+swapped = []
+
+[dependencies]
+soroban-sdk = { workspace = true }

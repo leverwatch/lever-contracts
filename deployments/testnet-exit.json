@@ -1,0 +1,7 @@
+{
+  "network": "testnet",
+  "exit": "CCGOE7GA6UG6EBA2PAKCCSYZCP3IOYPIE7PYTSMRMRG4NUVMOZCGJYV2",
+  "wasm_sha256": "19556c54faa63c019b918051647ff688b2c70eaf8fe882ba81b1baf1805ded76",
+  "deploy_tx": "75353dd7a91959a35f01633860560456edd97433f414ad1c217ae2861daba77c",
+  "deployed_at": "2026-12-29T10:54:38Z"
+}

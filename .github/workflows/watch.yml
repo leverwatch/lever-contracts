@@ -1,0 +1,28 @@
+name: exit watcher
+
+# One of the three watchers of Lever Exit, on testnet. Each round raises or takes back its own alarm
+# and sends the orders that can be sent. GitHub delays and drops scheduled runs, sometimes by hours.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: exit-watcher
+
+jobs:
+  watch:
+    if: github.repository == 'leverwatch/lever-contracts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm ci --ignore-scripts
+        working-directory: demo
+      - run: node watch.mjs
+        working-directory: demo
+        env:
+          WATCHER_KEY: ${{ secrets.WATCHER_KEY }}

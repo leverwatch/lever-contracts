@@ -1,0 +1,35 @@
+{
+  "network": "testnet",
+  "exit": "CCGOE7GA6UG6EBA2PAKCCSYZCP3IOYPIE7PYTSMRMRG4NUVMOZCGJYV2",
+  "watchers": [
+    {
+      "runs_on": "GitHub Actions",
+      "address": "GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK"
+    },
+    {
+      "runs_on": "Cloudflare Workers",
+      "address": "GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS"
+    },
+    {
+      "runs_on": "a computer",
+      "address": "GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W"
+    }
+  ],
+  "pools": [
+    "CBJTIRV7VA3MHQSMEEF3H4K7UXZDA5FZIFJC55K3GECIW6D536QS5VPJ"
+  ],
+  "orders": [
+    {
+      "owner": "GDTBCGGZ4CHKJPULMYZTWJBQMHGYYKTZAC5BKE2DQ5ZZQ2G57IBY53HH",
+      "saved_xlm": 500,
+      "left_tx": "a975bed5637110eeaa5dde9591945623909a02ad11c5186f04835e653a22f147"
+    },
+    {
+      "owner": "GDGUVYYN54MSV63AQUEKEYE6WMIHJJ3NRJ267DIGD2FMHHR4OZ7GQF7D",
+      "saved_xlm": 250,
+      "left_tx": "24f1d459d5d6abe3bebd2d1d5f3305d66e3d81fe46dc815fb5ace0d75a7df273"
+    }
+  ],
+  "code_scheduled_tx": "48dfbda49201c9bd3ded20b9cf7a12150810905e9cf8823b818b94c73a08c1f9",
+  "code_ready_at": "2027-01-01T11:00:01Z"
+}

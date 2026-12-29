@@ -1,6 +1,6 @@
 # Lever contracts
 
-**The on-chain half of [Lever](https://github.com/leverwatch/lever): a guard that refuses a payment when a contract's code or settings changed after you approved it, and a registry where data and powers manifests are signed by whoever stands behind them.**
+**The on-chain half of [Lever](https://github.com/leverwatch/lever): a guard that refuses a payment when a contract's code or settings changed after you approved it, an exit that gets your money out before a pool's new code goes live, and a registry where data and powers manifests are signed by whoever stands behind them.**
 
 [![ci](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml)
 
@@ -11,10 +11,11 @@ Lever maps who can change, pause or drain Stellar DeFi contracts. This repo hold
 | Contract | What it does | Testnet |
 | --- | --- | --- |
 | [Guard](#guard) | Runs a call only while every contract you pinned still has the code and settings you checked | `CD5VNWKC7VY5GVR5C5VGK42OE5DAGT6FNFDLB5GIP3XG6QONYDBMDVLW` |
+| [Exit](#exit) | Sends a withdrawal you signed in advance, once new code is waiting for the pool | `CCGOE7GA6UG6EBA2PAKCCSYZCP3IOYPIE7PYTSMRMRG4NUVMOZCGJYV2` |
 | [Registry](#registry) | Records report hashes and powers manifests, each under the address that signed it | `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ` |
 | [Demo protocol](#demo-protocol) | A stand-in protocol with one admin, used to show a manifest signed by a contract's real admin | `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z` |
 
-**In use now:** the Lever site's track job anchors each new data version here, several times a day, as publisher `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR` with subject `site`; [lever-web](https://github.com/leverwatch/lever-web)'s `scripts/verify.mjs` checks every anchor against its transaction. CI rebuilds all three contracts and fails unless their Wasm hashes equal the deployed ones.
+**In use now:** the Lever site's track job anchors each new data version here, several times a day, as publisher `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR` with subject `site`; [lever-web](https://github.com/leverwatch/lever-web)'s `scripts/verify.mjs` checks every anchor against its transaction. CI rebuilds all four contracts and fails unless their Wasm hashes equal the deployed ones.
 
 ## Guard
 
@@ -55,6 +56,67 @@ The guard has no admin, no storage and no upgrade function. `contracts/guard-dem
 
 This is the guard's second version. The [first](https://stellar.expert/explorer/testnet/contract/CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY), which held code only, is the one in the demo video (`deployments/testnet-guard-v1.json`).
 
+## Exit
+
+Some pools make new code wait before it goes live, often three days. The wait is there so that people can leave, but it helps only those who notice. On 29 Dec 2026, new code was scheduled this way for [205 contracts of Aquarius](https://leverwatch.pages.dev/directory.html), a Stellar exchange. Scheduled code is normal and usually harmless; the question is who gets to decide in time.
+
+`contracts/exit` lets you decide in advance. You sign one order: this pool, while it still runs the code I trust, this withdrawal, at least this much back. It can sit on chain for up to about 180 days and does nothing. Once new code is waiting, **anyone can send it**. The withdrawal goes to you, and whoever sent it earns the tip you chose, in the same transaction.
+
+Our run on testnet, with two people who saved 1,000 XLM each in the same pool:
+
+| Step | What happened |
+| --- | --- |
+| One of them [leaves an order on chain](https://stellar.expert/explorer/testnet/tx/d8703b7cd6f4f0b65c37baa3735738b7c66aebc36f3765f563544671559dffd4) | It names three watchers and a tip of 0.5 XLM. A stranger tries to send it at once: refused, `NoAlarm` |
+| The admin [schedules new code](https://stellar.expert/explorer/testnet/tx/87bbc554e555b841c0fe5fb4d796e9eec75194e6b299b4fccc8f4db5fc067d80) that keeps every withdrawal | Two watchers stay silent. The third [raises the alarm](https://stellar.expert/explorer/testnet/tx/9dc2262ce0618af5deb8a903844b2bcb7dccdd92845c9e9e76c93a7a3be42a24) |
+| A stranger [sends the order](https://stellar.expert/explorer/testnet/tx/945d932def68d721646531195a44793901e8a0927d89121fb6efc7760be5e472) | **The owner gets 1,000 XLM and pays the 0.5 tip.** The stranger earns 0.48 XLM after the network fee |
+| The wait ends and [the new code goes live](https://stellar.expert/explorer/testnet/tx/0f838a8b8bb0b5f63fc534004ee506d6aaa8e48b3dfc9ad25ac80858600bf533) | |
+| The other person [withdraws 1,000 XLM](https://stellar.expert/explorer/testnet/tx/84e1b1d35ac7c09b1c868eca0ff1142aa17465f742b9f4a0909bb38f4c069cac) | **They get nothing.** The admin gets all 1,000 |
+
+**Run it yourself.** Press "Run this test now" on [Lever's home page](https://leverwatch.pages.dev/#exit), or use Node 22.12 or later. It takes about a minute and a half and makes its own testnet accounts:
+
+```sh
+cd demo && npm ci && node exit.mjs
+```
+
+### What sets an order free
+
+- **A watcher's alarm.** You name the watchers you trust, and any one of them is enough. An alarm names the code the pool runs and the code that is waiting. It ends after 14 days, when its watcher takes it back, or when the pool's code changes.
+- **A setting that changed.** You can also name the pool's own read functions, such as `get_emergency_mode`, with the answers they gave when you signed. If one answers differently, the order can be sent with no watcher at all.
+
+Watchers hold no one's money and cannot change an order. The worst a dishonest one can do is stay silent, or raise a false alarm: then you are out of the pool early, with your money, less the tip.
+
+### The three watchers
+
+They watch [a test pool](https://stellar.expert/explorer/testnet/contract/CBJTIRV7VA3MHQSMEEF3H4K7UXZDA5FZIFJC55K3GECIW6D536QS5VPJ) on testnet that has bad code scheduled. All three run the same program, `demo/exit-watch.mjs`, in three places, each with its own key:
+
+| Runs on | Address | Checks |
+| --- | --- | --- |
+| Cloudflare | `GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS` | Every 10 minutes |
+| GitHub | `GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK` | About twice an hour, but GitHub can delay or skip a run |
+| A computer | `GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W` | Only when we run it |
+
+Watchers also send every order that can be sent. Anyone can do that part for the tips, without a key: `node watch.mjs --every 10` makes a test account and starts. To run a watcher of your own, put the key of a testnet account in `WATCHER_KEY`, name the pools after the command, and have people name that account in their orders.
+
+### Functions
+
+- `run(order, sender)`: needs the owner's signature over the order, not over the sender. It checks, in this order: not expired, not cancelled, the pool still runs the code you signed for, and an alarm or a changed setting. Then it makes the withdrawal, checks that you gained at least what you asked for, and pays the tip. If anything fails, everything is undone.
+- `raise(watcher, pool, waiting)`, `clear(watcher, pool)` and `alarm(watcher, pool)`: a watcher's alarms.
+- `leave(order, approval)`, `count(pool)` and `left(pool, n)`: signed orders kept on chain, so no server has to keep them.
+- `cancel(order)`: makes your order useless. `id(order)` is the name it is remembered by.
+
+### What it does not do
+
+- It helps only if new code has to wait. If an admin can replace the code at once, nobody can get out in time.
+- For scheduled code, you depend on a watcher you named acting in time. We run all three at first, with the same program, so they can share a mistake. Three machines protect against one going down, not against us. Name a watcher of your own if you can.
+- The contract does not check a watcher's report against the pool's storage, because one Soroban contract cannot read another's.
+- The amount is fixed when you sign. If you add money later, sign a new order. If you withdraw some yourself, the old order can fail.
+- If the pool cannot pay you, or pays less than your least amount, nothing is sent.
+- An order left on chain is public, and so is the amount in it.
+- You can always withdraw from the pool yourself. The exit never holds your money.
+- It is on testnet only and has had no outside audit.
+
+The exit has no admin and no upgrade function. It must never hold tokens. `contracts/exit-demo` is the savings pool used here; built with its `swapped` feature, it is the code that keeps every withdrawal.
+
 ## Registry
 
 `contracts/registry` lets anyone publish the SHA-256 of a Lever snapshot (a power map of a protocol, served off-chain at a URI), signed by their own address. Readers can see who stands behind which data and check a downloaded report against its hash.
@@ -80,6 +142,7 @@ Testnet: `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z`, admin `GCEB
 | --- | --- | --- |
 | Guard | Identical | **Verified** on 28 Dec 2026 ([report](https://results.sv.blocksmith.co/reports/46df8bb41e0d1e2fcba6d89f19dda4e06db848e00bc2a575bb54302fb40907f3.json)) |
 | Guard, first version | Not any more | **Verified** on 27 Dec 2026 ([report](https://results.sv.blocksmith.co/reports/104f4f56a2e7a78b83823e8370144e8de5b357d2ec4b54cb9b9222cbe38f45ed.json)) |
+| Exit | Identical | Not sent |
 | Demo protocol | Identical | **Verified** on 27 Dec 2026 ([report](https://results.sv.blocksmith.co/reports/ab8c45d8e5425c5eb1248836f0f9c45c77df5dd51b79db73066922fa8f3e1e60.json)) |
 | Registry | Identical | Not identical in a trial run, so not published |
 
@@ -89,12 +152,12 @@ About the registry: in the trial on 27 Dec 2026 the service rebuilt on ARM machi
 
 ## Tests
 
-35 tests: 21 for the guard, 8 for the registry, 6 for the demo protocol. All three have 100% line coverage (`cargo llvm-cov`).
+56 tests: 21 for the guard, 21 for the exit, 8 for the registry, 6 for the demo protocol. All four have 100% line coverage (`cargo llvm-cov`). The two test contracts are run as built Wasm, which that tool does not measure.
 
-[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. On 28 Dec 2026 it made 36 changes to these three contracts. 6 did not compile and the tests caught the other 30. An earlier run had found 3 gaps, all in the demo protocol, now closed.
+[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. On 28 Dec 2026 it made 36 changes to the guard, the registry and the demo protocol. 6 did not compile and the tests caught the other 30. An earlier run had found 3 gaps, all in the demo protocol, now closed. On 29 Dec 2026 it made 61 changes to the exit. 10 did not compile. The first run found 4 gaps, now closed, and the tests catch the other 51.
 
 ```sh
-cargo mutants -p lever-guard -p lever-registry -p lever-demo-protocol
+cargo mutants -p lever-guard -p lever-exit -p lever-registry -p lever-demo-protocol
 ```
 
 ## Deployments
@@ -112,7 +175,7 @@ stellar contract invoke --id CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25K
 
 The demo protocol's admin has declared its powers manifest on the registry (`deployments/testnet-declarations.json`, transaction `8fb176f408a5a39d9b90dcf054ff37c4d36d29a6689351756f8de2b76d7d87d8`); `lever check manifests/demo-protocol.json --network testnet` finds it and confirms the hash.
 
-`scripts/deploy.sh`, `scripts/deploy-guard.sh`, `scripts/deploy-demo.sh`, `scripts/anchor.sh` and `scripts/declare.sh` produced these; each takes a Stellar CLI identity name in `LEVER_SOURCE` and never reads a secret key itself.
+`scripts/deploy.sh`, `scripts/deploy-guard.sh`, `scripts/deploy-exit.sh`, `scripts/deploy-demo.sh`, `scripts/anchor.sh` and `scripts/declare.sh` produced these; each takes a Stellar CLI identity name in `LEVER_SOURCE` and never reads a secret key itself.
 
 ## How to run
 
