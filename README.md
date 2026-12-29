@@ -89,13 +89,13 @@ Watchers hold no one's money and cannot change an order. The worst a dishonest o
 
 They watch [a test pool](https://stellar.expert/explorer/testnet/contract/CBJTIRV7VA3MHQSMEEF3H4K7UXZDA5FZIFJC55K3GECIW6D536QS5VPJ) on testnet that has bad code scheduled. All three run the same program, `demo/exit-watch.mjs`, in three places, each with its own key:
 
-| Runs on | Address | Checks |
-| --- | --- | --- |
-| Cloudflare | `GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS` | Every 10 minutes |
-| GitHub | `GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK` | About twice an hour, but GitHub can delay or skip a run |
-| A computer | `GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W` | Only when we run it |
+| Runs on | Address | Checks | Its alarm |
+| --- | --- | --- | --- |
+| Cloudflare | `GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS` | Every 10 minutes | [29 Dec, 11:10 UTC](https://stellar.expert/explorer/testnet/tx/d56e5a888feda505546554e74ae50d5b7c707151e6719fceb86bb5e4f58529d0) |
+| GitHub | `GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK` | About twice an hour, but GitHub can delay or skip a run | [29 Dec, 11:26 UTC](https://stellar.expert/explorer/testnet/tx/991b70788c23775d4523c391953369805b3b3c3e9392e2f9c16aed56378ad457) |
+| A computer | `GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W` | Only when we run it | [29 Dec, 11:02 UTC](https://stellar.expert/explorer/testnet/tx/261b433e27a6b7a5733361657ecadc13ca88169b53233910c6f9c54008494153) |
 
-Watchers also send every order that can be sent. Anyone can do that part for the tips, without a key: `node watch.mjs --every 10` makes a test account and starts. To run a watcher of your own, put the key of a testnet account in `WATCHER_KEY`, name the pools after the command, and have people name that account in their orders.
+Watchers also send every order that can be sent. On 29 Dec we [left one on chain](https://stellar.expert/explorer/testnet/tx/298ba1e2ff74a887de13d716879e7e63b1ab25f6e0a5ce45f7efb970c284911d) at 11:29:01 UTC, and the Cloudflare watcher [sent it](https://stellar.expert/explorer/testnet/tx/c17b9ffab1a5a30f33ece7eab23636b22a956b4ffc432b30a3011bbf55198a29) at 11:30:21 in its next round, with nobody at the keyboard. Anyone can do that part for the tips, without a key: `node watch.mjs --every 10` makes a test account and starts. To run a watcher of your own, put the key of a testnet account in `WATCHER_KEY`, name the pools after the command, and have people name that account in their orders.
 
 ### Functions
 

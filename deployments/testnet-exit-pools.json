@@ -4,15 +4,18 @@
   "watchers": [
     {
       "runs_on": "GitHub Actions",
-      "address": "GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK"
+      "address": "GDCX6SJM7V7Y5ROIYWLFX2EWMUO52YA5SW7XL7KDP3RMY6PGTCBXNACK",
+      "alarm_tx": "991b70788c23775d4523c391953369805b3b3c3e9392e2f9c16aed56378ad457"
     },
     {
       "runs_on": "Cloudflare Workers",
-      "address": "GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS"
+      "address": "GC5SHDTJ7UWI77SXSY2CCZ3XT4G7NYJ6KETNNW7Q3ZB3HQD6UZITN7XS",
+      "alarm_tx": "d56e5a888feda505546554e74ae50d5b7c707151e6719fceb86bb5e4f58529d0"
     },
     {
       "runs_on": "a computer",
-      "address": "GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W"
+      "address": "GCIE7IMAJPM4G3DUSFFAUZ23PPHX52STTEPHYLMWT23SAKDLWRNDMY3W",
+      "alarm_tx": "261b433e27a6b7a5733361657ecadc13ca88169b53233910c6f9c54008494153"
     }
   ],
   "pools": [
@@ -22,12 +25,23 @@
     {
       "owner": "GDTBCGGZ4CHKJPULMYZTWJBQMHGYYKTZAC5BKE2DQ5ZZQ2G57IBY53HH",
       "saved_xlm": 500,
-      "left_tx": "a975bed5637110eeaa5dde9591945623909a02ad11c5186f04835e653a22f147"
+      "left_tx": "a975bed5637110eeaa5dde9591945623909a02ad11c5186f04835e653a22f147",
+      "sent_tx": "981c98845def5135db136c7d4de53abf667a61b40b797fbbaed2971de0aa7851",
+      "sent_from": "a computer"
     },
     {
       "owner": "GDGUVYYN54MSV63AQUEKEYE6WMIHJJ3NRJ267DIGD2FMHHR4OZ7GQF7D",
       "saved_xlm": 250,
-      "left_tx": "24f1d459d5d6abe3bebd2d1d5f3305d66e3d81fe46dc815fb5ace0d75a7df273"
+      "left_tx": "24f1d459d5d6abe3bebd2d1d5f3305d66e3d81fe46dc815fb5ace0d75a7df273",
+      "sent_tx": "10e9e6e45ba50fd43548170a6658e933b0da91842fbca555cc4a619133c10085",
+      "sent_from": "a computer"
+    },
+    {
+      "owner": "GC34VWTARBOO47LU3GF2A66YMUXOMWSTGKTPUQVTPU62ZPFAXYY6BYDU",
+      "saved_xlm": 300,
+      "left_tx": "298ba1e2ff74a887de13d716879e7e63b1ab25f6e0a5ce45f7efb970c284911d",
+      "sent_tx": "c17b9ffab1a5a30f33ece7eab23636b22a956b4ffc432b30a3011bbf55198a29",
+      "sent_from": "Cloudflare Workers"
     }
   ],
   "code_scheduled_tx": "48dfbda49201c9bd3ded20b9cf7a12150810905e9cf8823b818b94c73a08c1f9",
