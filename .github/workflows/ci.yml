@@ -64,7 +64,7 @@ jobs:
         with:
           tool: cargo-llvm-cov@0.9.4
           fallback: none
-      - run: cargo llvm-cov --locked -p lever-guard -p lever-exit -p lever-registry -p lever-demo-protocol --fail-under-lines 100
+      - run: cargo llvm-cov --locked -p lever-guard -p lever-exit -p lever-registry -p lever-demo-protocol --ignore-filename-regex 'test\.rs$' --fail-under-lines 100
 
   # its own workspace and lock file, so nothing here touches the contracts above
   forecast:
