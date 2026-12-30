@@ -158,16 +158,18 @@ It also runs those withdrawals through Lever Exit, against the real pools' code.
 
 ```sh
 cd forecast
-cargo run --release -- round aquarius.json out     # about 6 minutes the first time, then 15 seconds
+cargo run --release -- round aquarius.json out     # under a minute, after the build
 ```
 
 `out/latest.json` then holds the forecast. After the code goes live, run it again: `out/results.json` holds the real answers beside it. [Lever's site](https://leverwatch.pages.dev/forecast.html) shows the published ones.
+
+Every entry is read from one moment of mainnet. If one changes while they are being read, all are read again, so a trade in progress cannot look like an effect of the upgrade.
 
 Limits: the copy has nobody's keys, so every signature counts as given, and the program raises the alarm itself. It asks these questions only, not everything the new code can do. It only reads mainnet: no key, no transaction.
 
 ## Tests
 
-11 for the forecast, in its own workspace. For the contracts, 56 tests: 21 for the guard, 21 for the exit, 8 for the registry, 6 for the demo protocol. All four have 100% line coverage (`cargo llvm-cov`). The two test contracts are run as built Wasm, which that tool does not measure.
+12 for the forecast, in its own workspace. For the contracts, 56 tests: 21 for the guard, 21 for the exit, 8 for the registry, 6 for the demo protocol. All four have 100% line coverage (`cargo llvm-cov`). The two test contracts are run as built Wasm, which that tool does not measure.
 
 [cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. On 28 Dec 2026 it made 36 changes to the guard, the registry and the demo protocol. 6 did not compile and the tests caught the other 30. An earlier run had found 3 gaps, all in the demo protocol, now closed. On 29 Dec 2026 it made 61 changes to the exit. 10 did not compile. The first run found 4 gaps, now closed, and the tests catch the other 51.
 

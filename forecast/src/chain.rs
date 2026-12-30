@@ -18,6 +18,7 @@ use std::{
 };
 
 const BATCH: usize = 200;
+const TRIES: u32 = 12;
 /// A copy looks up to three days ahead, so its entries must live that long.
 const AHEAD: u32 = 200_000;
 
@@ -40,22 +41,37 @@ pub struct Mainnet {
 }
 
 impl Mainnet {
-    /// Reads every key a run needed before in a few requests, so that all are from about one ledger.
+    /// Reads every known key in a few requests, all from one moment: if an entry changed while they
+    /// were read, half a trade could be in the copy, so everything is read again.
     pub fn read(url: &str, known: &BTreeSet<String>) -> Result<Self, String> {
-        let latest = call(url, "getLatestLedger", json!({}))?;
-        let number = |k: &str| latest[k].as_u64().map(|n| n as u32).ok_or("no ledger");
-        let main = Self {
-            url: url.into(),
-            ledger: number("sequence")?,
-            protocol: number("protocolVersion")?,
-            entries: RwLock::default(),
-            read_until: Mutex::new(number("sequence")?),
-        };
         let keys: Vec<String> = known.iter().cloned().collect();
-        for chunk in keys.chunks(BATCH) {
-            main.fetch(chunk)?;
+        for _ in 0..TRIES {
+            let latest = call(url, "getLatestLedger", json!({}))?;
+            let number = |k: &str| latest[k].as_u64().map(|n| n as u32).ok_or("no ledger");
+            let main = Self {
+                url: url.into(),
+                ledger: number("sequence")?,
+                protocol: number("protocolVersion")?,
+                entries: RwLock::default(),
+                read_until: Mutex::new(number("sequence")?),
+            };
+            for chunk in keys.chunks(BATCH) {
+                main.fetch(chunk)?;
+            }
+            if main.is_one_moment() {
+                return Ok(main);
+            }
         }
-        Ok(main)
+        Err(format!("mainnet changed during each of {TRIES} readings"))
+    }
+
+    /// No entry changed after the ledger the reading started at.
+    pub fn is_one_moment(&self) -> bool {
+        let entries = self.entries.read().unwrap();
+        entries
+            .values()
+            .flatten()
+            .all(|e| e.modified <= self.ledger)
     }
 
     fn fetch(&self, keys: &[String]) -> Result<(), String> {
@@ -124,6 +140,8 @@ impl Mainnet {
 pub struct View<'a> {
     pub main: &'a Mainnet,
     pub run_as: Option<(LedgerKey, [u8; 32])>,
+    /// A contract that only this copy has, so mainnet is not asked about it.
+    pub only_here: RefCell<Option<ScAddress>>,
     /// Why an entry could not be read; the host only says that something went wrong.
     pub failed: RefCell<Option<String>>,
 }
@@ -137,6 +155,11 @@ impl SnapshotSource for View<'_> {
                 soroban_sdk::xdr::ScErrorCode::InternalError,
             ))
         };
+        if let LedgerKey::ContractData(d) = key.as_ref() {
+            if self.only_here.borrow().as_ref() == Some(&d.contract) {
+                return Ok(None);
+            }
+        }
         let encoded = key
             .to_xdr_base64(Limits::none())
             .map_err(|e| failed(text(e)))?;
@@ -247,5 +270,11 @@ impl Mainnet {
             entries: RwLock::new(entries.collect()),
             read_until: Mutex::new(snapshot.sequence_number),
         }
+    }
+
+    /// As if an entry had changed at `ledger`, after the reading started.
+    pub fn change_at(&self, ledger: u32) {
+        let mut entries = self.entries.write().unwrap();
+        entries.values_mut().flatten().next().unwrap().modified = ledger;
     }
 }

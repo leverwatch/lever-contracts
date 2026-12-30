@@ -36,22 +36,42 @@ fn main() {
     }
 }
 
-fn round(targets: &str, folder: &Path) -> Result<(), String> {
-    let targets: Targets = read(Path::new(targets))?.ok_or("no targets file")?;
+fn round(targets_file: &str, folder: &Path) -> Result<(), String> {
+    let targets: Targets = read(Path::new(targets_file))?.ok_or("no targets file")?;
     let last: Option<Forecasts> = read(&folder.join("latest.json"))?;
     let mut done: Vec<Landed> = read(&folder.join("results.json"))?.unwrap_or_default();
     let keys_file = folder.join("keys.json");
-    let known: BTreeSet<String> = read(&keys_file)?.unwrap_or_default();
+    let mut known: BTreeSet<String> = read(&keys_file)?.unwrap_or_default();
+    // the list kept beside the targets saves a first run from finding every entry one by one
+    let shipped = Path::new(targets_file).with_extension("keys.json");
+    known.extend(read::<BTreeSet<String>>(&shipped)?.unwrap_or_default());
     let now = now()?;
-    let main = mainnet(&known)?;
-    let outcomes = Round {
-        main,
-        targets: &targets,
-        last: last.as_ref(),
-        done: &done,
-        now,
+    let mut main = mainnet(&known)?;
+    let ask = |main| {
+        let round = Round {
+            main,
+            targets: &targets,
+            last: last.as_ref(),
+            done: &done,
+            now,
+        };
+        round.run(4)
+    };
+    let mut outcomes = ask(main);
+    // entries found on the way were read later than the rest: ask again on one reading of them all
+    for _ in 0..3 {
+        let keys = main.keys();
+        if keys.len() == known.len() {
+            break;
+        }
+        println!(
+            "{} more entries were needed; reading them all together",
+            keys.len() - known.len()
+        );
+        known = keys;
+        main = mainnet(&known)?;
+        outcomes = ask(main);
     }
-    .run(4);
 
     let mut contracts = Vec::new();
     let (mut landed, mut failed) = (0, 0);
@@ -128,17 +148,27 @@ fn repeat(folder: &Path) -> Result<(), String> {
         ledgers: [0, 0],
         contracts: done.iter().filter_map(|l| l.forecast.clone()).collect(),
     };
-    let known: BTreeSet<String> = read(&folder.join("keys.json"))?.unwrap_or_default();
-    let main = mainnet(&known)?;
-    let round = Round {
-        main,
-        targets: &targets,
-        last: Some(&last),
-        done: &[],
-        now: now()?,
+    let mut known: BTreeSet<String> = read(&folder.join("keys.json"))?.unwrap_or_default();
+    let now = now()?;
+    let mut main = mainnet(&known)?;
+    let ask = |main| {
+        let round = Round {
+            main,
+            targets: &targets,
+            last: Some(&last),
+            done: &[],
+            now,
+        };
+        round.run(4)
     };
+    let mut outcomes = ask(main);
+    if main.keys().len() > known.len() {
+        known = main.keys();
+        main = mainnet(&known)?;
+        outcomes = ask(main);
+    }
     let mut count = [0; 3];
-    for o in round.run(4) {
+    for o in outcomes {
         match o {
             Ok(Outcome::Landed(l)) if l.verdict == Verdict::Miss => {
                 println!("not as forecast: {} {}", l.name, l.contract);

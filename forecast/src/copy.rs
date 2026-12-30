@@ -66,6 +66,7 @@ impl Copy {
         let source = Rc::new(View {
             main,
             run_as,
+            only_here: None.into(),
             failed: None.into(),
         });
         let later = (time.saturating_sub(now) / CLOSE_SECONDS) as u32;
@@ -244,7 +245,9 @@ impl Copy {
         // both are contract addresses, which hold a classic asset without a trustline
         let [sender, watcher] = [(); 2].map(|_| Address::generate(env));
         let user = self.address(&d.account);
-        let exit = ExitClient::new(env, &env.register(Exit, ()));
+        let exit = env.register(Exit, ());
+        *self.source.only_here.borrow_mut() = Some((&exit).into());
+        let exit = ExitClient::new(env, &exit);
         let order = Order {
             user: user.clone(),
             pool: pool.clone(),
@@ -384,5 +387,15 @@ mod tests {
         assert_eq!(c.complete(), Ok(()));
         *c.source.failed.borrow_mut() = Some("busy".into());
         assert_eq!(c.complete(), Err("busy".into()));
+    }
+
+    #[test]
+    fn a_reading_that_a_trade_ran_through_is_noticed() {
+        let (main, _) = ledger();
+        assert!(main.is_one_moment());
+        main.change_at(main.ledger);
+        assert!(main.is_one_moment());
+        main.change_at(main.ledger + 1);
+        assert!(!main.is_one_moment());
     }
 }
