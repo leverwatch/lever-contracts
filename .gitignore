@@ -1,4 +1,5 @@
 /target
+/forecast/target
 .env
 .env.*
 !.env.example

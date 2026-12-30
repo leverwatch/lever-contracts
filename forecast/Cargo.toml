@@ -1,0 +1,21 @@
+[package]
+name = "lever-forecast"
+description = "What scheduled code will pay, worked out on a copy of mainnet before it goes live"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# its own workspace, so that the contracts' lock file and builds do not depend on it
+[workspace]
+
+[dependencies]
+lever-exit = { path = "../contracts/exit" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+soroban-env-host = "30"
+soroban-sdk = { version = "=30.1.0", features = ["testutils"] }
+ureq = { version = "2.12", features = ["json"] }
+
+[profile.release]
+debug = 0
