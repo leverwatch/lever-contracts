@@ -171,9 +171,9 @@ Limits: the copy has nobody's keys, so every signature counts as given, and the 
 
 ## Tests
 
-17 for the forecast, in its own workspace. For the contracts, 56 tests: 21 for the guard, 21 for the exit, 8 for the registry, 6 for the demo protocol. All four have 100% line coverage (`cargo llvm-cov`). The two test contracts are run as built Wasm, which that tool does not measure.
+17 for the forecast, in its own workspace. For the contracts, 56 tests: 21 for the guard, 21 for the exit, 8 for the registry, 6 for the demo protocol. All four have 100% line coverage (`cargo llvm-cov`), and GitHub fails a push that brings it below that. The two test contracts are run as built Wasm, which that tool does not measure.
 
-[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. On 28 Dec 2026 it made 36 changes to the guard, the registry and the demo protocol. 6 did not compile and the tests caught the other 30. An earlier run had found 3 gaps, all in the demo protocol, now closed. On 29 Dec 2026 it made 61 changes to the exit. 10 did not compile. The first run found 4 gaps, now closed, and the tests catch the other 51.
+[cargo-mutants](https://github.com/sourcefrog/cargo-mutants) breaks the code in small ways, one at a time, to see whether a test notices. On 28 Dec 2026 it made 36 changes to the guard, the registry and the demo protocol. 6 did not compile and the tests caught the other 30. An earlier run had found 3 gaps, all in the demo protocol, now closed. On 29 Dec 2026 it made 61 changes to the exit. 10 did not compile. The first run found 4 gaps, now closed, and the tests catch the other 51. Since 30 Dec 2026 GitHub [runs this again](https://github.com/leverwatch/lever-contracts/actions/workflows/planted-bugs.yml) whenever a contract or its tests change, and every week, and fails if any change goes unnoticed.
 
 ```sh
 cargo mutants -p lever-guard -p lever-exit -p lever-registry -p lever-demo-protocol
