@@ -6,10 +6,14 @@
 //!   lever-forecast repeat <folder>                  for everything that went live: asks the new and the
 //!                                                   old code again, on mainnet as it is now
 //!
+//!   lever-forecast effects <request.json> <out.json>  what uploaded code changes for one contract's users:
+//!                                                   real calls, with the old code and the new code
+//!
 //! Only reads mainnet: no key, no transaction, nothing sent.
 
 mod chain;
 mod copy;
+mod effects;
 mod round;
 
 use chain::Mainnet;
@@ -28,7 +32,8 @@ fn main() {
     let done = match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["round", targets, folder] => round(targets, Path::new(folder)),
         ["repeat", folder] => repeat(Path::new(folder)),
-        _ => Err("usage: lever-forecast round <targets.json> <folder> | repeat <folder>".into()),
+        ["effects", request, out] => effects(Path::new(request), Path::new(out)),
+        _ => Err("usage: lever-forecast round <targets.json> <folder> | repeat <folder> | effects <request.json> <out.json>".into()),
     };
     if let Err(e) = done {
         eprintln!("{e}");
@@ -190,6 +195,41 @@ fn repeat(folder: &Path) -> Result<(), String> {
         main.ledger, count[0], count[1], count[2]
     );
     Ok(())
+}
+
+fn effects(request: &Path, out: &Path) -> Result<(), String> {
+    let request: effects::Request = read(request)?.ok_or("no request file")?;
+    let now = now()?;
+    let mut main = mainnet(&BTreeSet::new())?;
+    let mut items = effects::run(main, &request, now)?;
+    // the first pass found out what to read; the answers come from one reading of it all
+    for _ in 0..3 {
+        let known = main.keys();
+        main = mainnet(&known)?;
+        items = effects::run(main, &request, now)?;
+        if main.keys().len() == known.len() {
+            break;
+        }
+    }
+    for i in &items {
+        println!(
+            "{:?} {} {}",
+            i.change,
+            i.function,
+            i.tx.as_deref().unwrap_or("")
+        );
+    }
+    write(
+        out,
+        &effects::Effects {
+            time: now,
+            ledgers: [main.ledger, *main.read_until.lock().unwrap()],
+            contract: request.contract,
+            from: request.from,
+            code: request.code,
+            items,
+        },
+    )
 }
 
 fn now() -> Result<u64, String> {

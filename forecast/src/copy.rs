@@ -307,16 +307,16 @@ pub fn small(reserve: u128, decimals: u32) -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
     use soroban_sdk::{testutils::Ledger, token::StellarAssetClient, vec};
 
     const POOL: &[u8] = include_bytes!("../../contracts/exit/fixtures/pool.wasm");
     const SWAPPED: &[u8] = include_bytes!("../../contracts/exit/fixtures/pool-swapped.wasm");
-    const T: u64 = 1_800_000_000;
+    pub const T: u64 = 1_800_000_000;
 
     /// Our own savings pool, holding 1,000 of one user, on a ledger of its own.
-    fn ledger() -> (&'static Mainnet, [String; 4]) {
+    pub fn ledger() -> (&'static Mainnet, [String; 4]) {
         let env = Env::default();
         env.mock_all_auths();
         env.ledger().set_timestamp(T);
