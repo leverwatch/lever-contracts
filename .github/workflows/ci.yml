@@ -49,6 +49,23 @@ jobs:
           cmp target/swapped/lever_exit_demo.wasm contracts/exit/fixtures/pool-swapped.wasm
       - run: for f in demo/*.mjs; do node --check "$f"; done
 
+  # every line of the four contracts is run by a test, or this fails
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.96.0
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-llvm-cov@0.9.4
+          fallback: none
+      - run: cargo llvm-cov --locked -p lever-guard -p lever-exit -p lever-registry -p lever-demo-protocol --fail-under-lines 100
+
   # its own workspace and lock file, so nothing here touches the contracts above
   forecast:
     runs-on: ubuntu-latest

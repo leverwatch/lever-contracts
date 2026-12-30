@@ -1,0 +1,39 @@
+name: planted bugs
+
+# Breaks the contracts in small ways, one at a time, and fails if the tests miss any of them.
+# Runs when a contract or its tests change, and every week.
+on:
+  push:
+    paths: ["contracts/**", "Cargo.lock", "Cargo.toml", ".github/workflows/planted-bugs.yml"]
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lever-guard, lever-exit, lever-registry, lever-demo-protocol]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-mutants@27.1.0
+          fallback: none
+      - run: cargo mutants -p ${{ matrix.part }} --no-shuffle --timeout 120 --build-timeout 600
+      - name: summary
+        if: always()
+        run: |
+          cd mutants.out
+          echo "${{ matrix.part }}: $(wc -l < caught.txt) caught, $(wc -l < missed.txt) missed, $(wc -l < timeout.txt) timed out, $(wc -l < unviable.txt) did not compile" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat missed.txt timeout.txt

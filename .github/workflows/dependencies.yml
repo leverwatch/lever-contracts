@@ -1,0 +1,35 @@
+name: dependencies
+
+# Known security problems in the packages this repo uses, checked when they change and every week.
+# Anything that is not one of the four written down in .cargo/audit.toml fails.
+on:
+  push:
+    paths: ["**/Cargo.lock", "**/Cargo.toml", ".cargo/audit.toml", ".github/workflows/dependencies.yml"]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.96.0
+          targets: wasm32v1-none
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-audit@0.23.0
+          fallback: none
+      - run: cargo audit --deny warnings
+      - run: cargo audit --deny warnings --file forecast/Cargo.lock
+      - name: none of the four is built into a contract
+        run: |
+          cargo tree --locked --workspace -e normal --target wasm32v1-none --prefix none > tree.txt
+          grep -q '^soroban-sdk v' tree.txt
+          if grep -E '^(crypto-bigint|curve25519-dalek|chrono|paste) v' tree.txt; then exit 1; fi
