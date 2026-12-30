@@ -198,7 +198,7 @@ The demo protocol's admin has declared its powers manifest on the registry (`dep
 
 ## How to run
 
-Requires Rust 1.96.0 with the `wasm32v1-none` target (pinned in `rust-toolchain.toml`) and Stellar CLI 30.0.1 or later: soroban-sdk 30 only builds contract Wasm through `stellar contract build`.
+Requires Rust 1.96.0 with the `wasm32v1-none` target (pinned in `rust-toolchain.toml`) and Stellar CLI 30.0.1: soroban-sdk 30 only builds contract Wasm through `stellar contract build`. Later versions build too, but the CLI writes its own version into the Wasm, so only 30.0.1 gives the same hashes as the deployed contracts.
 
 ```sh
 cargo test
