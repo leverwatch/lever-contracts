@@ -6,7 +6,7 @@
 
 **[Live site](https://leverwatch.pages.dev/)** · **[Main repository, start there](https://github.com/leverwatch/lever)** · [Site repository](https://github.com/leverwatch/lever-web) · [Registry on testnet](https://stellar.expert/explorer/testnet/contract/CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ)
 
-Lever maps who can change, pause or drain Stellar DeFi contracts. This repo holds its Soroban contracts, all on testnet:
+Lever maps who can change, pause or drain Stellar DeFi contracts. This repo holds its Soroban contracts. All run on testnet, and the guard and the exit have also been [used once on mainnet](#on-mainnet):
 
 | Contract | What it does | Testnet |
 | --- | --- | --- |
@@ -16,6 +16,33 @@ Lever maps who can change, pause or drain Stellar DeFi contracts. This repo hold
 | [Demo protocol](#demo-protocol) | A stand-in protocol with one admin, used to show a manifest signed by a contract's real admin | `CDEFOOEGJMAV5XWDHXKSLEYQJXWORA3TI7VGKGCIBQZPWNNX4PRQQE3Z` |
 
 **In use now:** the Lever site's track job anchors each new data version here, several times a day, as publisher `GAQONBEFW3XRVOGA6JTZWPRYJVLRQF2ZMLDUEONZ4QKL4NL3GZV2MUYR` with subject `site`; [lever-web](https://github.com/leverwatch/lever-web)'s `scripts/verify.mjs` checks every anchor against its transaction. CI rebuilds all four contracts and fails unless their Wasm hashes equal the deployed ones.
+
+## On mainnet
+
+On 31 Dec 2026 we used the guard and the exit once on Stellar mainnet, with about $4 of our own money, on an Aquarius pool we do not control. Aquarius had scheduled new code for that pool two days earlier, ready from 1 Jan 2027, 08:34 UTC.
+
+| UTC | Step | What happened |
+| --- | --- | --- |
+| 10:39:00 | [A swap through the guard](https://stellar.expert/explorer/public/tx/1c2bfd2715556c15c28404edbf5fd6ba3cae5485bb85cf259bf6f88d3cacc3a7) | 20 XLM became 2.1624 USDC, held to the pool's code and its 0.1% fee |
+| 10:39:10 | [A deposit in the pool](https://stellar.expert/explorer/public/tx/970bb264f78532718f3516fdc958971567775ed0a433b1c3ba73c3c8ff0d3689) | 19.78 XLM and 2.14 USDC |
+| 10:39:50 | [An exit order left on chain](https://stellar.expert/explorer/public/tx/9341493ff6e21e1f68ad36fa7f12177bf7a5cc71951ed481fad50b5df9dc9f52) | It names one watcher and a tip of 0.5 XLM. Asked to send it now, the exit refuses: `NoAlarm` |
+| 10:39:55 | [The alarm](https://stellar.expert/explorer/public/tx/cbcbbe2cf10ddcdabddaff446f1563af5db51a51e325d1a363f718b881a91a50) | The watcher found Aquarius's waiting code in the pool's storage and reported it |
+| 10:40:10 | [The order sent from another account](https://stellar.expert/explorer/public/tx/99503e6f5439c8cb30f700d4ee18de2d1746f73d351adf2e1be927747c4aaa5e) | **The owner got back 19.76 XLM and 2.14 USDC, then paid the 0.5 XLM tip.** The sender earned 0.46 XLM after the network fee |
+
+What this shows: both contracts work with real money, on a real protocol, against an upgrade someone else scheduled. What it does not show: demand, or a rescue. All three accounts are ours, and we expect the new code to [pay the same](#forecast).
+
+Before the upgrade we also signed a second guarded swap and kept it, to send once the pool runs its new code. The SHA-256 of that approval is in `deployments/mainnet.json`.
+
+Check all of it against the network, without a key:
+
+```sh
+cd demo && npm ci && node mainnet-check.mjs
+```
+
+- Exit: [`CAWAJGJIHBGHIS5NZ7TACE6BAAZFGTVSVESPVN6GUVU77HQM5OWFE3TJ`](https://stellar.expert/explorer/public/contract/CAWAJGJIHBGHIS5NZ7TACE6BAAZFGTVSVESPVN6GUVU77HQM5OWFE3TJ)
+- Guard: [`CC3L74AUEZQTH5HJE4VBPWRLXG6BIZ6BKJX3BEIXFBBV5S3KPAW6RPL7`](https://stellar.expert/explorer/public/contract/CC3L74AUEZQTH5HJE4VBPWRLXG6BIZ6BKJX3BEIXFBBV5S3KPAW6RPL7)
+
+They run the same Wasm as on testnet, and nobody can change it: neither has an admin or an upgrade function. **Neither has had an outside audit**, so do not trust them with money you cannot lose. The three hosted watchers still work on testnet only; this alarm came from our own computer. `demo/mainnet-run.mjs` is the program we ran.
 
 ## Guard
 
@@ -50,7 +77,7 @@ A pin is `{ contract, code, settings }`, and a setting is `{ read, args, value }
 - It sees only the contracts and settings you pin.
 - When only the code changes, a transaction that was fully prepared before the change already fails on Stellar without the guard, because it lists the code it may load. For code, the guard is for approvals that somebody else prepares and submits later.
 - It must never hold tokens or a role: anyone can make a call through it.
-- It is on testnet only and has had no outside audit.
+- It has had no outside audit. On mainnet it has been [used once](#on-mainnet), by us.
 
 The guard has no admin, no storage and no upgrade function. `contracts/guard-demo` is the payment contract used here; built with its `swapped` feature, it is the code that keeps 90%.
 
@@ -113,7 +140,7 @@ Watchers also send every order that can be sent. On 29 Dec we [left one on chain
 - If the pool cannot pay you, or pays less than your least amount, nothing is sent.
 - An order left on chain is public, and so is the amount in it.
 - You can always withdraw from the pool yourself. The exit never holds your money.
-- It is on testnet only and has had no outside audit.
+- It has had no outside audit. On mainnet it has been [used once](#on-mainnet), by us.
 
 The exit has no admin and no upgrade function. It must never hold tokens. `contracts/exit-demo` is the savings pool used here; built with its `swapped` feature, it is the code that keeps every withdrawal.
 
@@ -180,6 +207,8 @@ cargo mutants -p lever-guard -p lever-exit -p lever-registry -p lever-demo-proto
 ```
 
 ## Deployments
+
+Mainnet guard and exit: [above](#on-mainnet), with every transaction in `deployments/mainnet.json`.
 
 Testnet registry: `CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ`, deployed in transaction `ddbaf91e5f1e785072f7c54e64e2a533c5dcb33e20e52df3a26fde579239cf55` (details in `deployments/testnet.json`). An earlier deployment the same day, `CDTF3MBBD7VY266KRGC7642RXM6AXAFPIGXWAJN5Q52ROW53HCVM5236`, is superseded: it rejected snapshots whose data ledger came from mainnet.
 

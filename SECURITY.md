@@ -23,6 +23,10 @@ This is the Lever team's own review, done on 22 Dec 2026 and extended to the gua
 - **Scripts.** Deploy, anchor and declare scripts take a Stellar CLI identity name and never read or print a secret key.
 - **CI.** `permissions: contents: read`, actions pinned to commit SHAs, and the Stellar CLI download is checked against its SHA-256.
 
+## The mainnet run of 31 Dec 2026
+
+The guard and the exit were deployed to mainnet with the same Wasm as on testnet and used once, with about $4 of our own. Every step was first rehearsed on a copy of mainnet with that Wasm, then on testnet with real signatures, and each one was simulated again before it was sent. Three accounts were made for this run and hold nothing else. Their keys are on our own computer only: not on GitHub, Cloudflare or Render. Neither contract has had an outside audit.
+
 ## Known limitations
 
 - The guard holds a setting only if the contract has a read function for it and the user pins it. It sees only the contracts that are pinned; a contract the target calls that is not pinned can still change.

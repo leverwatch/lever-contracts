@@ -24,10 +24,14 @@ async function again(ask) {
   }
 }
 
-/** What the test and the watcher both need: sending calls, and reading and signing exit orders. */
-export function exitTools(S, exit) {
-  const net = S.Networks.TESTNET;
-  const server = new S.rpc.Server(RPC);
+/**
+ * What the test and the watcher both need: sending calls, and reading and signing exit orders.
+ * On testnet, unless `on` names another network: { net, rpc, fee, sending }. `sending` hears each
+ * transaction's hash before it is sent.
+ */
+export function exitTools(S, exit, on = {}) {
+  const net = on.net || S.Networks.TESTNET;
+  const server = new S.rpc.Server(on.rpc || RPC);
   const { scvVec, scvMap } = S.xdr.ScVal;
   const address = (a) => new S.Address(a.publicKey?.() ?? a).toScVal();
   const symbol = (s) => S.nativeToScVal(s, { type: "symbol" });
@@ -42,7 +46,7 @@ export function exitTools(S, exit) {
 
   async function prepare(source, op) {
     const account = await again(() => server.getAccount(source.publicKey()));
-    const tx = new S.TransactionBuilder(account, { fee: "1000000", networkPassphrase: net })
+    const tx = new S.TransactionBuilder(account, { fee: on.fee || "1000000", networkPassphrase: net })
       .addOperation(op)
       .setTimeout(180)
       .build();
@@ -55,6 +59,7 @@ export function exitTools(S, exit) {
     if (refused) throw new Error(refused);
     const ready = S.rpc.assembleTransaction(tx, sim).build();
     ready.sign(source);
+    on.sending?.(hex(ready.hash()));
     let tries;
     const sent = await again((i) => ((tries = i), server.sendTransaction(ready)));
     // the network takes a transaction once: if the answer was lost, a second copy may be refused,

@@ -1,11 +1,11 @@
-// One round of an exit watcher, on Stellar testnet: raise or take back this watcher's alarm for
+// One round of an exit watcher, on testnet unless `network` says otherwise: raise or take back this watcher's alarm for
 // each pool, then send every order that can be sent now. Its key can do nothing else: it holds no
 // one's money, and an order pays only its owner and the tip its owner signed.
 import { exitTools, hex, unhex } from "./exit-run.mjs";
 
 /** `key` is the watcher's own account; `alarms: false` only sends orders, as a stranger would. */
-export async function watchOnce(S, { exit, pools, key, alarms = true }, say = () => {}) {
-  const t = exitTools(S, exit);
+export async function watchOnce(S, { exit, pools, key, alarms = true, network }, say = () => {}) {
+  const t = exitTools(S, exit, network);
   const { address, bytes, invoke, run, read } = t;
   const done = { raised: 0, cleared: 0, sent: 0, failed: 0 };
   // one bad pool or order must not stop the others

@@ -26,5 +26,5 @@ node exit.mjs                           # the same for the exit
 
 ## Rules
 
-- Testnet only for the guard, the exit and the demo contracts. Scripts take a Stellar CLI identity name in `LEVER_SOURCE`; never put a secret key in the repo or on a command line.
+- Testnet only for new deployments. The guard and the exit were used once on mainnet, on 31 Dec 2026 (`deployments/mainnet.json`); send nothing more there unless a maintainer decides it. Scripts take a Stellar CLI identity name in `LEVER_SOURCE`; never put a secret key in the repo or on a command line.
 - After deploying, record the contract ID, transaction and Wasm SHA-256 in `deployments/`, and keep superseded deployments listed with the reason.
