@@ -4,7 +4,9 @@
 
 [![ci](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml)
 
-**[Live site](https://leverwatch.pages.dev/)** · **[Main repository, start there](https://github.com/leverwatch/lever)** · [Site repository](https://github.com/leverwatch/lever-web) · [Registry on testnet](https://stellar.expert/explorer/testnet/contract/CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ)
+**[Judges: start here](https://github.com/leverwatch/lever#judges-start-here)** · **[Try it in 30 seconds](https://github.com/leverwatch/lever#try-it-in-30-seconds)** · **[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Used on mainnet](#on-mainnet)**
+
+[Live site](https://leverwatch.pages.dev/) · [Main repository](https://github.com/leverwatch/lever) · [Site repository](https://github.com/leverwatch/lever-web) · [Registry on testnet](https://stellar.expert/explorer/testnet/contract/CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ)
 
 Lever maps who can change, pause or drain Stellar DeFi contracts. This repo holds its Soroban contracts. All run on testnet, and the guard and the exit have also been [used once on mainnet](#on-mainnet):
 
