@@ -4,7 +4,7 @@
 
 [![ci](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/leverwatch/lever-contracts/actions/workflows/ci.yml)
 
-**[Judges: start here](https://github.com/leverwatch/lever#judges-start-here)** · **[Try it now](https://github.com/leverwatch/lever#try-it-now-3-steps-about-4-minutes)** · **[Demo video, 2.5 minutes](https://www.youtube.com/watch?v=J7_agKoUnVM)** · **[Used on mainnet](#on-mainnet)**
+**[Judges: start here](https://github.com/leverwatch/lever#judges-start-here)** · **[Try it now](https://github.com/leverwatch/lever#try-it-now-3-steps-about-4-minutes)** · **[Demo video, 2 minutes](https://www.youtube.com/watch?v=HNnNRJXty5k)** · **[Used on mainnet](#on-mainnet)**
 
 [Live site](https://leverwatch.pages.dev/) · [Main repository](https://github.com/leverwatch/lever) · [Site repository](https://github.com/leverwatch/lever-web) · [Registry on testnet](https://stellar.expert/explorer/testnet/contract/CBDZQDWPP5GIDULOOEBPPNL5DFOV6GDDFHLR27VTQWGXU4SY25KMB6YJ)
 
@@ -83,7 +83,7 @@ A pin is `{ contract, code, settings }`, and a setting is `{ read, args, value }
 
 The guard has no admin, no storage and no upgrade function. `contracts/guard-demo` is the payment contract used here; built with its `swapped` feature, it is the code that keeps 90%.
 
-This is the guard's second version. The [first](https://stellar.expert/explorer/testnet/contract/CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY), which held code only, is the one in the demo video (`deployments/testnet-guard-v1.json`).
+This is the guard's second version. The [first](https://stellar.expert/explorer/testnet/contract/CCRUUXNNDE6VADXHOZ7BQKS4NZFK4L5I3RRTJPNAX5GERU2FSUA7VZCY), which held code only, is no longer used (`deployments/testnet-guard-v1.json`).
 
 ## Exit
 
